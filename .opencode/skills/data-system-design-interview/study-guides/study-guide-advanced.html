@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data System Design — Advanced Topics Study Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --card: #111827;
+            --card-hover: #1a2236;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent2: #a78bfa;
+            --accent3: #f472b6;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --border: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        .hero {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .section {
+            margin-bottom: 3rem;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .section-number {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .section-title {
+            font-size: 1.6rem;
+            color: var(--text);
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .card h3 {
+            color: var(--accent);
+            font-size: 1.15rem;
+            margin-bottom: 0.8rem;
+        }
+        .card p, .card li {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .mermaid {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+            border-left: 4px solid var(--accent);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        .warning-box {
+            background: rgba(251,191,36,0.1);
+            border-left: 4px solid var(--warning);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        .error-box {
+            background: rgba(248,113,113,0.1);
+            border-left: 4px solid var(--danger);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        .success-box {
+            background: rgba(74,222,128,0.1);
+            border-left: 4px solid var(--success);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--card);
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tr:hover {
+            background: rgba(56,189,248,0.03);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .badge-high { background: var(--danger); color: white; }
+        .badge-med { background: var(--warning); color: black; }
+        .badge-low { background: var(--success); color: black; }
+        .code-block {
+            background: #070c18;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.2rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            color: var(--text);
+        }
+        .interview-question {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .interview-question strong {
+            color: var(--accent2);
+            display: block;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+        @media (max-width: 768px) {
+            .two-col { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>🔬 Advanced Topics</h1>
+        <p>Data Modeling, Stream Semantics, Quality, Lineage, Security, DR, Monitoring</p>
+    </div>
+
+    <div class="container">
+        <!-- 1. DATA MODELING -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <h2 class="section-title">Data Modeling Strategies</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "You have transactions, customers, merchants, and loan applications. How do you model the warehouse for BI? For regulatory audit? For ML features?"
+            </div>
+
+            <div class="three-col">
+                <div class="card">
+                    <h3>🌟 Star Schema (Kimball)</h3>
+                    <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem;">
+                        <li>Fact table + dimension tables</li>
+                        <li>Optimized for BI queries</li>
+                        <li>Intuitive for analysts</li>
+                        <li>Fast aggregations</li>
+                    </ul>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--accent);">
+                        <strong>Best for:</strong> BI dashboards, executive reporting, Looker/Tableau
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>🏛️ Data Vault</h3>
+                    <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem;">
+                        <li>Hubs, Links, Satellites</li>
+                        <li>Full audit history</li>
+                        <li>Agile to source changes</li>
+                        <li>No information loss</li>
+                    </ul>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--accent);">
+                        <strong>Best for:</strong> Regulatory environments, enterprise DWHs, APRA compliance
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📊 One Big Table (OBT)</h3>
+                    <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem;">
+                        <li>Fully denormalized</li>
+                        <li>No joins needed</li>
+                        <li>Fast reads</li>
+                        <li>Storage-heavy</li>
+                    </ul>
+                    <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--accent);">
+                        <strong>Best for:</strong> Feature stores, ML training, high-performance APIs
+                    </div>
+                </div>
+            </div>
+
+            <div class="mermaid">
+graph LR
+    subgraph Star["🌟 Star Schema"]
+        FT[Fact_Transactions]
+        DC[Dim_Customers]
+        DM[Dim_Merchants]
+        DT[Dim_Time]
+        FT --> DC
+        FT --> DM
+        FT --> DT
+    end
+
+    subgraph Vault["🏛️ Data Vault"]
+        H1[Hub_Customer]
+        H2[Hub_Merchant]
+        L1[Link_Cust_Merch]
+        S1[Sat_Customer_Details]
+        S2[Sat_Merchant_Details]
+        H1 --> L1
+        H2 --> L1
+        H1 --> S1
+        H2 --> S2
+    end
+
+    subgraph OBT["📊 One Big Table"]
+        W[Wide_Table]
+    end
+            </div>
+
+            <div class="highlight-box">
+                <strong>Interview Answer:</strong><br>
+                "For the BI team using Looker, I'd use a <strong>star schema</strong> with fact_transactions and dimensions for customers, merchants, and time — it's intuitive and fast for aggregation. For regulatory reporting requiring full provenance, I'd use <strong>Data Vault</strong> because it never loses history and auditors can trace every change. For the ML feature store, I'd denormalize into a <strong>wide table</strong> so feature lookups require zero joins."
+            </div>
+
+            <table>
+                <tr>
+                    <th>Use Case</th>
+                    <th>Model</th>
+                    <th>Why</th>
+                    <th>Trade-off</th>
+                </tr>
+                <tr>
+                    <td>BI dashboards</td>
+                    <td>Star Schema</td>
+                    <td>Analysts understand it; fast GROUP BY</td>
+                    <td>Needs ETL to maintain dimensions</td>
+                </tr>
+                <tr>
+                    <td>Regulatory audit</td>
+                    <td>Data Vault</td>
+                    <td>Immutable history; full lineage</td>
+                    <td>Complex; more storage</td>
+                </tr>
+                <tr>
+                    <td>ML features</td>
+                    <td>One Big Table</td>
+                    <td>Single lookup; no joins</td>
+                    <td>Storage-heavy; update anomalies</td>
+                </tr>
+                <tr>
+                    <td>Ad-hoc exploration</td>
+                    <td>Normalized (3NF)</td>
+                    <td>No redundancy; easy to modify</td>
+                    <td>Slow queries; many joins</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 2. STREAM SEMANTICS -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2 class="section-title">Stream Processing Semantics</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "Your stream processor consumes from Kafka at 5,000 TPS. How do you guarantee exactly-once? What about events that arrive 10 minutes late? What happens when backpressure builds?"
+            </div>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">Exactly-Once Semantics</h3>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>🔑 Idempotent Consumers</h3>
+                    <p>The transaction_id is the natural dedup key. If the same event is replayed, it produces the same result. No double-counting.</p>
+                    <div class="code-block" style="margin: 0.5rem 0 0 0;">
+MERGE INTO features AS target
+USING (SELECT * FROM stream) AS source
+ON target.transaction_id = source.transaction_id
+WHEN NOT MATCHED THEN INSERT *
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📝 Transactional Writes</h3>
+                    <p>Consumer offsets and feature updates are written in a single transaction. Either both succeed, or both fail. No partial state.</p>
+                </div>
+            </div>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">Late-Arriving Data</h3>
+
+            <div class="warning-box">
+                <strong>Problem:</strong> A transaction event arrives 10 minutes late because of network partition. The stream processor has already computed the hourly window and moved on.
+            </div>
+
+            <div class="mermaid">
+graph LR
+    subgraph Normal["⏰ Normal Event"]
+        E1[Event @ 14:00]
+        W1[Window 14:00-14:01]
+        E1 --> W1
+    end
+
+    subgraph Late["⏰ Late Event (+10 min)"]
+        E2[Event @ 14:00 arrives @ 14:10]
+        W2[Window 14:00-14:01<br/>Already Closed!]
+        E2 --> W2
+    end
+
+    subgraph Solution["✅ Watermark Solution"]
+        WM[Watermark = max_timestamp - 10min]
+        A[Allowed Lateness = 15min]
+        WM -->|Window closes @ 14:15| W3[Window 14:00-14:01]
+    end
+            </div>
+
+            <div class="highlight-box">
+                <strong>Solution — Watermarks + Allowed Lateness:</strong><br>
+                "I set the watermark at (max_timestamp - 10 minutes) and allow 15 minutes of lateness. The window for 14:00 doesn't close until 14:15. If an event arrives after that, it updates the <strong>cold path</strong> (batch correction) but not the <strong>hot path</strong> real-time features. This preserves hot path latency while ensuring eventual correctness."
+            </div>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">Backpressure</h3>
+
+            <table>
+                <tr>
+                    <th>Scenario</th>
+                    <th>What Happens</th>
+                    <th>Mitigation</th>
+                </tr>
+                <tr>
+                    <td>Temporary spike (8K TPS for 2 min)</td>
+                    <td>Consumer lag grows briefly</td>
+                    <td>Buffer in consumer; auto-scale up temporarily</td>
+                </tr>
+                <tr>
+                    <td>Sustained overload (8K TPS for 1 hour)</td>
+                    <td>Lag grows unbounded; checkpoints fail</td>
+                    <td>Add partitions; scale consumer instances; check for hot keys</td>
+                </tr>
+                <tr>
+                    <td>Downstream slow (feature store throttled)</td>
+                    <td>Producer blocks; upstream cascades</td>
+                    <td>Decouple with intermediate buffer; async writes with retry</td>
+                </tr>
+            </table>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">State Management</h3>
+
+            <div class="error-box">
+                <strong>Hidden Trap:</strong> If you keep state forever (every customer's entire history), memory grows unbounded and your stream processor crashes after 2 weeks.
+            </div>
+
+            <div class="success-box">
+                <strong>Solution — State TTL:</strong><br>
+                "I set a 24-hour TTL on per-customer state. If a customer hasn't transacted in 24 hours, their velocity counters reset. This bounds memory usage while still capturing relevant behavior for fraud detection."
+            </div>
+        </div>
+
+        <!-- 3. DATA QUALITY -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2 class="section-title">Data Quality Framework</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "How do you ensure the regulatory report doesn't have nulls, duplicates, or incorrect sums? What happens if a file arrives with half the expected rows?"
+            </div>
+
+            <div class="mermaid">
+graph LR
+    subgraph Bronze["🥉 Bronze Checks"]
+        B1[Schema Valid]
+        B2[File Arrived]
+        B3[Basic Types]
+    end
+
+    subgraph Silver["🥈 Silver Checks"]
+        S1[Uniqueness]
+        S2[Referential Integrity]
+        S3[Null Thresholds]
+    end
+
+    subgraph Gold["🥇 Gold Checks"]
+        G1[Business Logic]
+        G2[Reconciliation]
+        G3[Anomaly Detection]
+    end
+
+    Bronze --> Silver --> Gold
+            </div>
+
+            <table>
+                <tr>
+                    <th>Zone</th>
+                    <th>Check Type</th>
+                    <th>Example</th>
+                    <th>Failure Action</th>
+                </tr>
+                <tr>
+                    <td><strong>Bronze</strong></td>
+                    <td>Schema validation</td>
+                    <td>All required columns present; types match</td>
+                    <td>Reject file; alert data producer</td>
+                </tr>
+                <tr>
+                    <td><strong>Bronze</strong></td>
+                    <td>File arrival SLA</td>
+                    <td>File must land by 02:00</td>
+                    <td>P1 alert; trigger warm standby</td>
+                </tr>
+                <tr>
+                    <td><strong>Silver</strong></td>
+                    <td>Uniqueness</td>
+                    <td>transaction_id is unique</td>
+                    <td>Quarantine duplicates; manual review</td>
+                </tr>
+                <tr>
+                    <td><strong>Silver</strong></td>
+                    <td>Referential integrity</td>
+                    <td>Every customer_id exists in dim_customers</td>
+                    <td>Flag orphans; check CDC lag</td>
+                </tr>
+                <tr>
+                    <td><strong>Gold</strong></td>
+                    <td>Reconciliation</td>
+                    <td>Sum(amount) in report = GL balance</td>
+                    <td>Block report submission; investigate</td>
+                </tr>
+                <tr>
+                    <td><strong>Gold</strong></td>
+                    <td>Anomaly detection</td>
+                    <td>Today's volume is ±30% of 30-day avg</td>
+                    <td>P1 alert; hold report until verified</td>
+                </tr>
+            </table>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">SLIs & SLOs</h3>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>📏 SLIs (Indicators)</h3>
+                    <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem;">
+                        <li><strong>Freshness:</strong> Time since last update</li>
+                        <li><strong>Volume:</strong> Row count vs. expected</li>
+                        <li><strong>Schema:</strong> Breaking changes detected</li>
+                        <li><strong>Distribution:</strong> Null rate, range checks</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🎯 SLOs (Objectives)</h3>
+                    <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem;">
+                        <li><strong>Freshness:</strong> "Gold tables updated within 4h"</li>
+                        <li><strong>Volume:</strong> "±10% of yesterday's count"</li>
+                        <li><strong>Schema:</strong> "Zero breaking changes/month"</li>
+                        <li><strong>Distribution:</strong> "Null rate < 1%"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Interview Answer:</strong><br>
+                "I implement quality gates at each zone. Bronze: schema validation and file arrival checks. Silver: deduplication and referential integrity. Gold: business logic tests — the sum of transaction_amount in the report must match the general ledger. I track SLIs: freshness (report generated by 07:00), volume (±5% of historical average), and schema (no new columns without approval)."
+            </div>
+        </div>
+
+        <!-- 4. DATA LINEAGE -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2 class="section-title">Data Lineage & Catalog</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "The upstream team renames transaction_amount to amount_usd. How do you know every downstream dashboard, report, and ML model that breaks?"
+            </div>
+
+            <div class="mermaid">
+graph LR
+    SRC[(PostgreSQL<br/>transaction_amount)]
+    BRONZE[(Bronze<br/>transaction_amount)]
+    SILVER[(Silver<br/>amount)]
+    GOLD[(Gold<br/>total_volume)]
+    BI["BI Dashboard<br/>Revenue KPI"]
+    ML["ML Model<br/>Fraud Detection"]
+    REP["Regulatory Report<br/>Daily Submission"]
+
+    SRC --> BRONZE --> SILVER --> GOLD
+    GOLD --> BI
+    GOLD --> ML
+    GOLD --> REP
+            </div>
+
+            <div class="highlight-box">
+                <strong>Column-Level Lineage Example:</strong><br>
+                <code>transaction_amount</code> (Postgres) → <code>transaction_amount</code> (Bronze) → <code>amount</code> (Silver, renamed + cast to DECIMAL) → <code>total_volume</code> (Gold, SUM(amount)) → "Revenue KPI" (Looker), "Fraud Model v2.4" (SageMaker), "Daily Report" (regulatory SFTP)
+            </div>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">What Lineage Tracks</h3>
+
+            <table>
+                <tr>
+                    <th>Level</th>
+                    <th>Tracks</th>
+                    <th>Use Case</th>
+                </tr>
+                <tr>
+                    <td><strong>Table-level</strong></td>
+                    <td>Table A → Table B → Table C</td>
+                    <td>Impact analysis: "If I drop Table A, what breaks?"</td>
+                </tr>
+                <tr>
+                    <td><strong>Column-level</strong></td>
+                    <td>Column X → Column Y (with transformation)</td>
+                    <td>Regulatory audit: "Show me every transformation of transaction_amount"</td>
+                </tr>
+                <tr>
+                    <td><strong>Pipeline-level</strong></td>
+                    <td>Airflow DAG → dbt model → BI dashboard</td>
+                    <td>On-call: "Which pipeline failed?"</td>
+                </tr>
+                <tr>
+                    <td><strong>Asset-level</strong></td>
+                    <td>Data owner, PII classification, SLA</td>
+                    <td>Governance: "Who owns this? Is it PII?"</td>
+                </tr>
+            </table>
+
+            <div class="success-box">
+                <strong>Interview Answer:</strong><br>
+                "I track lineage at table, column, and pipeline levels. Before any schema change, I query the lineage graph to see every downstream consumer. For regulatory audits, column-level lineage proves that transaction_amount in the report is derived correctly from the source — never modified invisibly."
+            </div>
+        </div>
+
+        <!-- 5. SECURITY -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">5</div>
+                <h2 class="section-title">Security & PII Handling</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "Your raw data contains customer names, card numbers, and government IDs. Walk me through how this data flows from ingestion to the report — where is it encrypted, tokenized, masked?"
+            </div>
+
+            <div class="mermaid">
+graph LR
+    subgraph Ingestion["📥 Ingestion"]
+        ENC1[TLS 1.3<br/>In Transit]
+    end
+
+    subgraph Bronze["🥉 Bronze"]
+        ENC2[SSE-KMS<br/>At Rest]
+        RAW_PII[Raw PII Present]
+    end
+
+    subgraph Silver["🥈 Silver"]
+        TOK[Tokenization<br/>Vault Integration]
+        MASK[Column Masking<br/>Last-4 Digits]
+        NO_PII[PII Replaced with Tokens]
+    end
+
+    subgraph Gold["🥇 Gold"]
+        RLS[Row-Level Security<br/>Region = AU]
+        CLS[Column-Level Security<br/>Support sees tokens]
+    end
+
+    subgraph Access["👥 Access Control"]
+        IAM[RBAC: Analyst vs Support vs Auditor]
+        AUDIT[Audit Log:<br/>Who queried what when]
+    end
+
+    Ingestion --> Bronze --> Silver --> Gold --> Access
+            </div>
+
+            <table>
+                <tr>
+                    <th>Layer</th>
+                    <th>Control</th>
+                    <th>What It Does</th>
+                </tr>
+                <tr>
+                    <td><strong>Ingestion</strong></td>
+                    <td>TLS 1.3</td>
+                    <td>Encrypts data in flight from source to lake</td>
+                </tr>
+                <tr>
+                    <td><strong>Bronze (Raw)</strong></td>
+                    <td>SSE-KMS</td>
+                    <td>Encrypts at rest using customer-managed keys in KMS</td>
+                </tr>
+                <tr>
+                    <td><strong>Silver (Processed)</strong></td>
+                    <td>Tokenization</td>
+                    <td>Replaces PII with non-reversible tokens from a vault</td>
+                </tr>
+                <tr>
+                    <td><strong>Silver (Processed)</strong></td>
+                    <td>Masking</td>
+                    <td>Support sees last-4 digits only; analysts see tokens</td>
+                </tr>
+                <tr>
+                    <td><strong>Gold (Curated)</strong></td>
+                    <td>Row-Level Security</td>
+                    <td>Users only see rows matching their region/role</td>
+                </tr>
+                <tr>
+                    <td><strong>Gold (Curated)</strong></td>
+                    <td>Column-Level Security</td>
+                    <td>Sensitive columns hidden from unauthorized roles</td>
+                </tr>
+                <tr>
+                    <td><strong>Access</strong></td>
+                    <td>Audit Logging</td>
+                    <td>Every query logged: who, what, when, which rows</td>
+                </tr>
+            </table>
+
+            <div class="highlight-box">
+                <strong>Interview Answer:</strong><br>
+                "PII is encrypted in transit with TLS and at rest with SSE-KMS using customer-managed keys. In the Silver layer, I tokenize customer_id and government ID using a vault integration — the original PII never reaches the warehouse. For the support team, I apply column-level masking so they see only the last 4 digits of card numbers. Every query is logged in an immutable audit trail for 7 years."
+            </div>
+        </div>
+
+        <!-- 6. DISASTER RECOVERY -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">6</div>
+                <h2 class="section-title">Disaster Recovery</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "Your primary region has an outage at 06:00 AM. The regulatory report is due at 08:00. Walk me through your DR plan."
+            </div>
+
+            <div class="mermaid">
+graph TB
+    subgraph Primary["☀️ Primary Region"]
+        P1[Airflow / Stream Proc]
+        P2[S3 Primary]
+        P3[Warehouse Primary]
+    end
+
+    subgraph Secondary["🌙 Secondary Region"]
+        S1[Airflow Replica<br/>Standby Mode]
+        S2[S3 CRR<br/>Cross-Region Replication]
+        S3[Warehouse Replica<br/>Read-Only]
+    end
+
+    subgraph Metrics["📊 DR Metrics"]
+        RPO["RPO = 15 min<br/>Max data loss"]
+        RTO["RTO = 1 hour<br/>Max downtime"]
+    end
+
+    P1 -->|Replicate configs| S1
+    P2 -->|CRR| S2
+    P3 -->|Account replication| S3
+
+    S1 -->|Failover| RTO
+    S2 -->|Failover| RPO
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>📏 RPO (Recovery Point Objective)</h3>
+                    <p>Maximum acceptable data loss.</p>
+                    <div style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--accent);">
+                        Example: "We can lose 15 minutes of streaming data."<br>
+                        Achieved by: sync replication for critical streams.
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>⏱️ RTO (Recovery Time Objective)</h3>
+                    <p>Maximum acceptable downtime.</p>
+                    <div style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--accent);">
+                        Example: "Critical pipelines must restore within 1 hour."<br>
+                        Achieved by: warm standby in secondary region.
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="color: var(--accent); margin: 1.5rem 0 1rem;">DR Strategies Compared</h3>
+
+            <table>
+                <tr>
+                    <th>Strategy</th>
+                    <th>RPO</th>
+                    <th>RTO</th>
+                    <th>Cost</th>
+                    <th>When to Use</th>
+                </tr>
+                <tr>
+                    <td><strong>Backup & Restore</strong></td>
+                    <td>24 hours</td>
+                    <td>4+ hours</td>
+                    <td>$</td>
+                    <td>Analytics only; no hard SLA</td>
+                </tr>
+                <tr>
+                    <td><strong>Pilot Light</strong></td>
+                    <td>1 hour</td>
+                    <td>2 hours</td>
+                    <td>$$</td>
+                    <td>Core systems always on; scale up on DR</td>
+                </tr>
+                <tr>
+                    <td><strong>Warm Standby</strong></td>
+                    <td>15 min</td>
+                    <td>1 hour</td>
+                    <td>$$$</td>
+                    <td>Regulatory pipelines; controlled failover</td>
+                </tr>
+                <tr>
+                    <td><strong>Hot Standby / Multi-Active</strong></td>
+                    <td>0</td>
+                    <td>Minutes</td>
+                    <td>$$$$</td>
+                    <td>Fraud API; zero tolerance for downtime</td>
+                </tr>
+            </table>
+
+            <div class="warning-box">
+                <strong>Interview Scenario:</strong><br>
+                "At 06:00, primary region fails. Warm standby in secondary region detects the failure via health checks. At 06:05, the regulatory report pipeline is promoted to active in the secondary region. It reads from the cross-region replicated S3 bucket and the read-replica warehouse. At 07:30, the report is generated, validated, and submitted to the regulator by 08:00. RTO: 1 hour. RPO: 15 minutes (only streaming data between 05:45 and 06:00 is lost)."
+            </div>
+        </div>
+
+        <!-- 7. MONITORING -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">7</div>
+                <h2 class="section-title">Monitoring & Alerting Tiers</h2>
+            </div>
+
+            <div class="interview-question">
+                <strong>🎤 Common Interview Question</strong>
+                "It's 3 AM and your phone rings. What are the P0 alerts that wake you up? How do you distinguish between a data quality issue and an infrastructure issue?"
+            </div>
+
+            <div class="mermaid">
+graph TB
+    subgraph Infra["🔧 Infrastructure Health"]
+        I1[Kafka Consumer Lag]
+        I2[Feature Store Latency]
+        I3[Pipeline Failure Rate]
+    end
+
+    subgraph DataH["📊 Data Health"]
+        D1[Freshness:<br/>Table not updated in 4h]
+        D2[Volume:<br/>-30% vs yesterday]
+        D3[Schema:<br/>New column appeared]
+        D4[Distribution:<br/>Null rate jumped]
+    end
+
+    subgraph Biz["💼 Business Health"]
+        B1[Decline Rate Spike]
+        B2[Report SLA Missed]
+        B3[Revenue Impact]
+    end
+
+    Infra --> Alert["🚨 Alert Tiers"]
+    DataH --> Alert
+    Biz --> Alert
+            </div>
+
+            <table>
+                <tr>
+                    <th>Tier</th>
+                    <th>Trigger</th>
+                    <th>Channel</th>
+                    <th>Response Time</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-high">P0</span></td>
+                    <td>Pipeline down; fraud API returning 500; report not delivered by 07:45</td>
+                    <td>Page / Phone</td>
+                    <td>Immediate</td>
+                    <td>Feature store unreachable; 8K TPS failing</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-med">P1</span></td>
+                    <td>Schema drift; significant data quality failure; consumer lag growing</td>
+                    <td>Slack / Email</td>
+                    <td>Within 1 hour</td>
+                    <td>Null rate jumped from 2% to 40%</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-low">P2</span></td>
+                    <td>Cost spike; performance degradation trend; minor SLA drift</td>
+                    <td>Slack / Dashboard</td>
+                    <td>Same day</td>
+                    <td>Warehouse credit consumption 2x normal</td>
+                </tr>
+                <tr>
+                    <td>P3</td>
+                    <td>Informational only</td>
+                    <td>Dashboard</td>
+                    <td>Weekly review</td>
+                    <td>Query duration trend increasing</td>
+                </tr>
+            </table>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>🔧 Infrastructure Alert</h3>
+                    <p><strong>Signal:</strong> Kafka consumer lag > 10,000 messages for 5 minutes.</p>
+                    <p><strong>Action:</strong> Check consumer group health. Scale up if sustained. Check for hot partition.</p>
+                    <p><strong>Not a data issue:</strong> The data itself is fine; the pipeline is slow.</p>
+                </div>
+                <div class="card">
+                    <h3>📊 Data Quality Alert</h3>
+                    <p><strong>Signal:</strong> Freshness anomaly — Gold table not updated in 6 hours.</p>
+                    <p><strong>Action:</strong> Check upstream Bronze/Silver. Validate schema. Check for upstream source outage.</p>
+                    <p><strong>Could be infrastructure:</strong> Pipeline failed due to OOM, causing no data to land.</p>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Interview Answer:</strong><br>
+                "I organize alerts into three pillars: infrastructure health (consumer lag, API latency), data health (freshness, volume, schema, distribution), and business health (decline rate spike, SLA misses). P0s page me immediately — feature store down, report not delivered. P1s alert via Slack — schema drift, quality failure. P2s are dashboard-only — cost spikes, performance trends. I distinguish infrastructure from data issues by checking: if the pipeline is running but output is wrong, it's data quality. If the pipeline is not running, it's infrastructure."
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">8</div>
+                <h2 class="section-title">Quick Reference Cheat Sheet</h2>
+            </div>
+
+            <table>
+                <tr>
+                    <th>Topic</th>
+                    <th>Key Concept</th>
+                    <th>One-Liner for Interview</th>
+                </tr>
+                <tr>
+                    <td>Data Modeling</td>
+                    <td>Star for BI, Vault for audit, OBT for ML</td>
+                    <td>"Star schema for BI dashboards, Data Vault for regulatory provenance, wide tables for ML features."</td>
+                </tr>
+                <tr>
+                    <td>Exactly-Once</td>
+                    <td>Idempotent consumers + transactional writes</td>
+                    <td>"I make consumers idempotent using transaction_id as dedup key, and write offsets + results atomically."</td>
+                </tr>
+                <tr>
+                    <td>Late Data</td>
+                    <td>Watermarks + allowed lateness</td>
+                    <td>"Watermarks close windows after allowed lateness. Late events update the cold path, not hot path."</td>
+                </tr>
+                <tr>
+                    <td>State TTL</td>
+                    <td>Expire old state to bound memory</td>
+                    <td>"I set 24-hour TTL on per-customer state so memory doesn't grow unbounded."</td>
+                </tr>
+                <tr>
+                    <td>Data Quality</td>
+                    <td>Zone-based checks: Bronze schema, Silver integrity, Gold reconciliation</td>
+                    <td>"Bronze validates schema, Silver checks uniqueness, Gold reconciles against the GL."</td>
+                </tr>
+                <tr>
+                    <td>Lineage</td>
+                    <td>Column-level tracking for impact + audit</td>
+                    <td>"Column-level lineage traces transaction_amount from source to every dashboard and report."</td>
+                </tr>
+                <tr>
+                    <td>Security</td>
+                    <td>Encrypt, tokenize, mask, log</td>
+                    <td>"TLS in flight, KMS at rest, tokenization in Silver, masking for support, audit logs for 7 years."</td>
+                </tr>
+                <tr>
+                    <td>DR</td>
+                    <td>Warm standby for 1-hour RTO</td>
+                    <td>"Warm standby in secondary region. RPO 15 min, RTO 1 hour. Quarterly failover drills."</td>
+                </tr>
+                <tr>
+                    <td>Monitoring</td>
+                    <td>Three pillars: infra, data, business</td>
+                    <td>"P0 pages for API down or report late. P1 Slack for schema drift. P2 dashboard for cost spikes."</td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="margin-top: 4rem; padding: 3rem 2rem; text-align: center; border-top: 2px solid var(--border);">
+            <h2 style="color: var(--accent); margin-bottom: 1rem;">🎤 You Now Have 95% Coverage</h2>
+            <p style="color: var(--muted); max-width: 500px; margin: 0 auto;">
+                Fundamentals guide + Advanced topics = complete preparation.<br>
+                Go get the offer.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                primaryBorderColor: '#334155',
+                lineColor: '#64748b',
+                secondaryColor: '#0f172a',
+                tertiaryColor: '#334155',
+                fontFamily: 'Segoe UI, system-ui, sans-serif'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>

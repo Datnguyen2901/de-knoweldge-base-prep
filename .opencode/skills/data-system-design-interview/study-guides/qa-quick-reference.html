@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data System Design — Q&A Quick Reference</title>
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --card: #111827;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent2: #a78bfa;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --border: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        .hero {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .hero h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+        .search-box {
+            max-width: 500px;
+            margin: 1.5rem auto 0;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 1rem;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .topic-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 2rem 0;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .topic-nav a {
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .topic-nav a:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+        .qa-block {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .qa-question {
+            padding: 1.2rem 1.5rem;
+            background: linear-gradient(135deg, rgba(56,189,248,0.05), rgba(167,139,250,0.05));
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .qa-question:hover {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+        }
+        .qa-question h3 {
+            font-size: 1rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .qa-question .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .badge-high { background: var(--danger); color: white; }
+        .badge-med { background: var(--warning); color: black; }
+        .badge-low { background: var(--success); color: black; }
+        .qa-answer {
+            padding: 1.5rem;
+            display: none;
+        }
+        .qa-answer.active {
+            display: block;
+        }
+        .qa-answer p {
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+        .qa-answer strong {
+            color: var(--text);
+        }
+        .qa-answer .highlight {
+            background: rgba(56,189,248,0.1);
+            border-left: 3px solid var(--accent);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+            color: var(--text);
+        }
+        .qa-answer .danger-callout {
+            background: rgba(248,113,113,0.1);
+            border-left: 3px solid var(--danger);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+            color: var(--text);
+        }
+        .qa-answer ul {
+            color: var(--muted);
+            padding-left: 1.5rem;
+            margin: 1rem 0;
+        }
+        .qa-answer li {
+            margin-bottom: 0.5rem;
+        }
+        .qa-answer code {
+            background: #070c18;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+        .toggle-icon {
+            transition: transform 0.3s;
+            color: var(--muted);
+        }
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--text);
+            margin: 3rem 0 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            scroll-margin-top: 140px;
+        }
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.5rem; }
+            .topic-nav { gap: 0.3rem; }
+            .topic-nav a { font-size: 0.75rem; padding: 0.3rem 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>Data System Design Q&A</h1>
+        <p>Quick reference — click any question to expand the answer</p>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search questions... (e.g., 'latency', 'fail-open', 'RPO')">
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="topic-nav">
+            <a href="#requirements">Requirements</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#hot-path">Hot Path</a>
+            <a href="#cold-path">Cold Path</a>
+            <a href="#modeling">Data Modeling</a>
+            <a href="#streams">Stream Processing</a>
+            <a href="#quality">Data Quality</a>
+            <a href="#lineage">Lineage</a>
+            <a href="#security">Security</a>
+            <a href="#dr">DR</a>
+            <a href="#monitoring">Monitoring</a>
+            <a href="#scaling">Scaling</a>
+            <a href="#cost">Cost</a>
+        </div>
+
+        <h2 class="section-title" id="requirements">📋 Requirements Gathering</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"What questions do you ask before designing anything?"</h3>
+                <div>
+                    <span class="badge badge-high">Every interview</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>I ask across five dimensions:</p>
+                <ol>
+                    <li><strong>Scale and volume:</strong> What's the peak TPS? Daily data volume? Expected growth?</li>
+                    <li><strong>SLAs and latency:</strong> What's the API budget? Report deadline? Dashboard freshness?</li>
+                    <li><strong>Data sources:</strong> Which systems produce data? CDC or API? File drops or streaming?</li>
+                    <li><strong>Compliance:</strong> What framework (APRA, GDPR, PCI)? Data residency? Encryption requirements?</li>
+                    <li><strong>Team constraints:</strong> How many engineers? Any SRE? Managed vs. self-hosted preference?</li>
+                </ol>
+                <div class="highlight">
+                    "This ensures I don't over-engineer or under-engineer the solution."
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="architecture">🏗️ Architecture Design</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"Why can't the real-time API and the batch report share the same storage?"</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>They have <strong>incompatible requirements</strong>:</p>
+                <ul>
+                    <li><strong>Latency:</strong> API needs sub-100ms reads. Warehouse queries take seconds.</li>
+                    <li><strong>Consistency:</strong> API needs strong consistency now. Report tolerates eventual consistency after batch consolidation.</li>
+                    <li><strong>Availability:</strong> API must stay up even if warehouse is down. Report can be regenerated tomorrow.</li>
+                </ul>
+                <div class="danger-callout">
+                    <strong>What breaks:</strong> If the API reads from the warehouse, every lookup becomes a scan — 100ms+ even on a fast warehouse. At 5,000 TPS, that saturates the warehouse and breaks the BI team too.
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"Walk me through your end-to-end architecture."</h3>
+                <div>
+                    <span class="badge badge-high">Every interview</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>I separate into <strong>hot path</strong> (online) and <strong>cold path</strong> (batch):</p>
+                <div class="highlight">
+                    <strong>Sources</strong> → Ingestion (CDC + Stream + Batch) → <strong>Hot Path</strong> (Stream Processor → In-Memory KV → Decision API) + <strong>Cold Path</strong> (Raw → Processed → Curated → Warehouse/BI/ML/Reports)
+                </div>
+                <p>Both paths share the event stream as source of truth but diverge immediately. They never share a serving layer.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="hot-path">🔥 Hot Path (Real-Time)</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"The low-latency serving layer goes down. The user is waiting. What do you do?"</h3>
+                <div>
+                    <span class="badge badge-high">Critical</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p><strong>No retries, no queues</strong> — the user is standing at checkout.</p>
+                <p>I use a <strong>circuit breaker</strong>:</p>
+                <ol>
+                    <li>Feature store timeout at 50ms → circuit opens</li>
+                    <li>Fallback to simplified heuristic (amount + merchant + geography only)</li>
+                    <li>If heuristic also fails → fail-open to <strong>REVIEW mode</strong> (approve, flag for post-hoc review)</li>
+                </ol>
+                <div class="highlight">
+                    "For revenue-critical paths, I fail-open. The cost of declining every transaction exceeds the cost of manual review."
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"Why Redis (or in-memory KV) over a database for feature serving?"</h3>
+                <div>
+                    <span class="badge badge-med">Common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>The fraud API has a <strong>150ms total budget</strong>. Feature lookup must be <strong>&lt;10ms</strong>.</p>
+                <ul>
+                    <li>In-memory KV: <strong>sub-millisecond</strong> reads. Fits the budget.</li>
+                    <li>Database: <strong>5–10ms</strong> minimum. Eats too much of the API budget.</li>
+                    <li>Warehouse: <strong>seconds</strong>. Completely unsuitable.</li>
+                </ul>
+                <p>At 5,000 TPS, I need <strong>cluster sharding</strong> by <code>customer_id</code> hash to scale beyond ~10K connections per shard.</p>
+            </div>
+        </div>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"What happens after the fraud API returns its decision?"</h3>
+                <div>
+                    <span class="badge badge-med">Deep dive</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>The decision triggers <strong>two loops</strong>:</p>
+                <ul>
+                    <li><strong>Short loop (ms):</strong> Update the online feature store so the next transaction from that customer uses fresh counters.</li>
+                    <li><strong>Long loop (days/weeks):</strong> The outcome event flows to the warehouse. If the transaction is later charged back, that becomes labeled training data for the next model version.</li>
+                </ul>
+                <div class="highlight">
+                    "The decision is not the end — it's the middle. The short loop updates real-time state. The long loop trains the next model and satisfies audit."
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="cold-path">❄️ Cold Path (Batch / Analytics)</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"A regulator asks for the exact feature values used in a fraud decision two weeks ago. Where do you look?"</h3>
+                <div>
+                    <span class="badge badge-high">Critical</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>The <strong>immutable event log</strong> — not the cache, not the warehouse.</p>
+                <p>Every transaction event captures a snapshot:</p>
+                <div class="highlight">
+                    <code>"features_used": {"user_velocity_score": 4, "amount_deviation_pct": 230, "device_trust_score": 0.87}</code>
+                </div>
+                <p>The cache is eventually consistent and can restart empty. The warehouse is a transformed replica. Only the append-only event log is authoritative for audit.</p>
+            </div>
+        </div>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"Your regulatory report is due at 08:00. The pipeline fails at 06:30. Walk me through recovery."</h3>
+                <div>
+                    <span class="badge badge-high">Critical</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <ol>
+                    <li>Airflow DAG has 2 automatic retries with exponential backoff (06:30 → 06:35 → 06:42)</li>
+                    <li>If retries fail → P0 alert pages on-call engineer</li>
+                    <li>Warm standby pipeline in secondary region detects primary failure via health checks</li>
+                    <li>Standby promotes to active, reads cross-region replicated S3 + read-replica warehouse</li>
+                    <li>Report generated by 07:30, validated, encrypted, submitted by 08:00</li>
+                </ol>
+                <div class="highlight">
+                    <strong>RTO:</strong> 1 hour. <strong>RPO:</strong> 15 minutes (only streaming data between 05:45–06:00 is at risk; the T-1 batch data is already replicated).
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="modeling">📊 Data Modeling</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"How do you model the warehouse for BI vs. regulatory audit vs. ML features?"</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <table style="width:100%; border-collapse:collapse; margin:1rem 0; font-size:0.9rem;">
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="text-align:left; padding:0.5rem; color:var(--accent);">Use Case</th>
+                        <th style="text-align:left; padding:0.5rem; color:var(--accent);">Model</th>
+                        <th style="text-align:left; padding:0.5rem; color:var(--accent);">Why</th>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:0.5rem;">BI dashboards</td>
+                        <td style="padding:0.5rem;"><strong>Star Schema</strong></td>
+                        <td style="padding:0.5rem; color:var(--muted);">Analysts understand it; fast GROUP BY</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:0.5rem;">Regulatory audit</td>
+                        <td style="padding:0.5rem;"><strong>Data Vault</strong></td>
+                        <td style="padding:0.5rem; color:var(--muted);">Immutable history; full provenance</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:0.5rem;">ML features</td>
+                        <td style="padding:0.5rem;"><strong>One Big Table</strong></td>
+                        <td style="padding:0.5rem; color:var(--muted);">Single lookup; zero joins; sub-10ms reads</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="streams">⚡ Stream Processing</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"How do you guarantee exactly-once semantics?"</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>Two mechanisms:</p>
+                <ol>
+                    <li><strong>Idempotent consumers:</strong> The <code>transaction_id</code> is the dedup key. Replaying the same event produces the same result — no double-counting.</li>
+                    <li><strong>Transactional writes:</strong> Consumer offsets and feature updates are written atomically. Either both succeed, or both fail.</li>
+                </ol>
+                <div class="highlight">
+                    "I make consumers idempotent using transaction_id as the dedup key, and write offsets + results atomically."
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"A transaction event arrives 10 minutes late. What happens?"</h3>
+                <div>
+                    <span class="badge badge-med">Common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>First, the critical distinction: <strong>event time</strong> (timestamp in the event) vs. <strong>processing time</strong> (when it physically arrives). Windows are grouped by <strong>event time</strong>, not when they show up.</p>
+                
+                <p><strong>Scenario:</strong> 5-minute tumbling windows. A transaction actually happened at <strong>14:03</strong> (event time) but arrives at the processor at <strong>14:16</strong> (processing time) due to a network blip.</p>
+                
+                <ul>
+                    <li><strong>Window assignment:</strong> The event belongs to the <strong>14:00–14:05 window</strong> because its event time is 14:03. It does NOT go to the 14:15 window just because it arrived at 14:16.</li>
+                    <li><strong>Watermark:</strong> The watermark tracks the <strong>maximum event time</strong> the processor has seen, minus a safety margin (e.g., <code>max_event_time - 10 min</code>). When the watermark passes <strong>14:05</strong> (event time), the 14:00–14:05 window is <strong>triggered</strong> and its features are emitted to the hot path.</li>
+                    <li><strong>Allowed lateness:</strong> A grace period after the watermark fires the window. I allow <code>15 minutes</code> of lateness. So the 14:00–14:05 window stays open for late 14:03 events until the allowed-lateness timer expires.</li>
+                </ul>
+                
+                <p><strong>What happens to our 14:03 event that arrived at 14:16?</strong></p>
+                <ol>
+                    <li>If it arrives <strong>before</strong> the allowed-lateness expires → it updates the <strong>hot path</strong> (the 14:00–14:05 window is still accepting latecomers).</li>
+                    <li>If it arrives <strong>after</strong> the allowed-lateness expires → the 14:00–14:05 window is <strong>closed</strong>. The event is routed to a <strong>side-output</strong> and processed in the cold path (batch replay) for eventual correctness.</li>
+                </ol>
+                
+                <p><strong>Contrast:</strong> An event with event time <strong>14:16</strong> that arrives at 14:16 is <strong>not late at all</strong>. It belongs to the current 14:15–14:20 window and flows through the hot path normally.</p>
+                
+                <div class="highlight">
+                    "Late means the event time is old relative to the window it belongs to — not that it arrived late on the clock. An event from 14:03 is late for the 14:00 window regardless of whether it arrives at 14:10 or 14:16. After allowed lateness expires, it goes to the cold path so we don't retroactively change fraud scores that were already served to the API."
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"How do you prevent unbounded state growth in the stream processor?"</h3>
+                <div>
+                    <span class="badge badge-med">Deep dive</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p><strong>State TTL:</strong> I set a 24-hour TTL on per-customer state. If a customer hasn't transacted in 24 hours, their velocity counters reset.</p>
+                <p>This bounds memory usage while still capturing relevant behavior for fraud detection. Without TTL, every customer's entire history accumulates forever and the processor crashes after weeks.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="quality">✅ Data Quality</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"How do you catch bad data before it reaches the regulator?"</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>Quality gates at each zone:</p>
+                <ul>
+                    <li><strong>Bronze:</strong> Schema validation, file arrival checks, basic type checks</li>
+                    <li><strong>Silver:</strong> Uniqueness, referential integrity, null thresholds</li>
+                    <li><strong>Gold:</strong> Business logic validation, reconciliation (sum matches GL), anomaly detection</li>
+                </ul>
+                <p>SLIs I track: freshness ("report by 07:00"), volume ("±5% of historical avg"), schema ("no breaking changes"), distribution ("null rate &lt; 1%").</p>
+                <div class="highlight">
+                    "If Gold reconciliation fails — for example, the sum of transaction_amount doesn't match the general ledger — the report is blocked from submission and a P1 alert fires."
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="lineage">🔗 Data Lineage</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"transaction_amount is renamed to amount_usd. How do you know what breaks?"</h3>
+                <div>
+                    <span class="badge badge-med">Common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>I track <strong>column-level lineage</strong>:</p>
+                <div class="highlight">
+                    <code>transaction_amount</code> (Postgres) → <code>transaction_amount</code> (Bronze) → <code>amount</code> (Silver, renamed) → <code>total_volume</code> (Gold, SUM) → "Revenue KPI" (Looker), "Fraud Model" (SageMaker), "Daily Report" (regulatory SFTP)
+                </div>
+                <p>Before any rename, I query the lineage graph to notify every downstream owner. For audits, lineage proves the report's total_volume is derived correctly — never modified invisibly.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="security">🔐 Security & PII</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"Walk me through PII handling from ingestion to report."</h3>
+                <div>
+                    <span class="badge badge-med">Common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <ul>
+                    <li><strong>Ingestion:</strong> TLS 1.3 encrypts data in flight</li>
+                    <li><strong>Bronze:</strong> SSE-KMS encrypts at rest with customer-managed keys</li>
+                    <li><strong>Silver:</strong> Tokenize customer_id and government ID using a vault integration. Original PII never reaches the warehouse.</li>
+                    <li><strong>Gold:</strong> Column-level masking — support sees last-4 digits only. Row-level security — AU analysts only see AU transactions.</li>
+                    <li><strong>Access:</strong> Every query logged in immutable audit trail for 7 years</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="dr">🌙 Disaster Recovery</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"Primary region fails at 06:00. Report due at 08:00. Walk me through DR."</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <ol>
+                    <li><strong>Detection:</strong> Health checks detect primary failure within 5 minutes</li>
+                    <li><strong>Promotion:</strong> Warm standby in secondary region activates</li>
+                    <li><strong>Data:</strong> Reads from cross-region replicated S3 + read-replica warehouse</li>
+                    <li><strong>Execution:</strong> Airflow DAG runs in secondary region</li>
+                    <li><strong>Delivery:</strong> Report validated, encrypted, submitted by 08:00</li>
+                </ol>
+                <div class="highlight">
+                    <strong>RTO:</strong> 1 hour. <strong>RPO:</strong> 15 minutes. The T-1 batch data is already replicated; only streaming data from 05:45–06:00 is at risk.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="monitoring">📊 Monitoring</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"It's 3 AM. What P0 alert wakes you up?"</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p>Three pillars of observability:</p>
+                <ul>
+                    <li><strong>P0 (Page immediately):</strong> Feature store unreachable, fraud API returning 500s, regulatory report not delivered by 07:45</li>
+                    <li><strong>P1 (Slack, 1 hour):</strong> Schema drift, null rate jumping from 2% to 40%, consumer lag > 10,000 messages</li>
+                    <li><strong>P2 (Dashboard, same day):</strong> Cost spike, query duration trend increasing</li>
+                </ul>
+                <p>I distinguish infrastructure vs. data issues: if the pipeline is running but output is wrong → data quality. If the pipeline is not running → infrastructure.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="scaling">📈 Scalability</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"5,000 TPS today → 50,000 TPS in 2 years. What breaks first?"</h3>
+                <div>
+                    <span class="badge badge-high">Very common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <table style="width:100%; border-collapse:collapse; margin:1rem 0; font-size:0.9rem;">
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="text-align:left; padding:0.5rem; color:var(--accent);">Component</th>
+                        <th style="text-align:left; padding:0.5rem; color:var(--accent);">Breaks At</th>
+                        <th style="text-align:left; padding:0.5rem; color:var(--accent);">Mitigation</th>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:0.5rem;">Feature store</td>
+                        <td style="padding:0.5rem; color:var(--muted);">~10K TPS</td>
+                        <td style="padding:0.5rem; color:var(--muted);">Shard by customer_id hash</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:0.5rem;">S3 raw storage</td>
+                        <td style="padding:0.5rem; color:var(--muted);">~10K TPS</td>
+                        <td style="padding:0.5rem; color:var(--muted);">Sub-partition by hour (3,500 PUT/s per prefix limit)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:0.5rem;">Warehouse</td>
+                        <td style="padding:0.5rem; color:var(--muted);">~25K TPS</td>
+                        <td style="padding:0.5rem; color:var(--muted);">Materialized views, clustering keys</td>
+                    </tr>
+                </table>
+                <div class="danger-callout">
+                    <strong>Hidden trap:</strong> S3 has a limit of 3,500 PUT/s per prefix. At 5K TPS, if all writes hit <code>dt=2024-01-01/</code>, you get throttled. Fix: <code>dt=2024-01-01/hour=14/</code> or add random salt.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="cost">💰 Cost Optimization</h2>
+
+        <div class="qa-block">
+            <div class="qa-question" onclick="toggle(this)">
+                <h3>"What's your single biggest cost optimization at 10x scale?"</h3>
+                <div>
+                    <span class="badge badge-med">Common</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+            </div>
+            <div class="qa-answer">
+                <p><strong>Storage tiering</strong> — the dominant cost at scale.</p>
+                <ul>
+                    <li>Hot (frequent, 0–30 days): Standard storage</li>
+                    <li>Warm (30–90 days): Infrequent access</li>
+                    <li>Cold (90 days–1 year): Archive tier</li>
+                    <li>Regulatory (1–7 years): Glacier / deep archive</li>
+                </ul>
+                <p>Lifecycle policies automate movement. No manual intervention.</p>
+                <p>Second biggest: <strong>reserved compute</strong> at 1.5x peak capacity for predictable ETL workloads. On-demand only for ad-hoc queries.</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 4rem; padding: 3rem 2rem; text-align: center; border-top: 2px solid var(--border);">
+            <h2 style="color: var(--accent); margin-bottom: 1rem;">🎤 You're Ready</h2>
+            <p style="color: var(--muted);">Click any question above to practice your answers out loud.</p>
+        </div>
+    </div>
+
+    <script>
+        function toggle(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('.toggle-icon');
+            answer.classList.toggle('active');
+            icon.classList.toggle('rotated');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const qaBlocks = document.querySelectorAll('.qa-block');
+            
+            qaBlocks.forEach(block => {
+                const questionText = block.querySelector('h3').textContent.toLowerCase();
+                const answerText = block.querySelector('.qa-answer').textContent.toLowerCase();
+                
+                if (questionText.includes(searchTerm) || answerText.includes(searchTerm)) {
+                    block.style.display = 'block';
+                } else {
+                    block.style.display = searchTerm === '' ? 'block' : 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

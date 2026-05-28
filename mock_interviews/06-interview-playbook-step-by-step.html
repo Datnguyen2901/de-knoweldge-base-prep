@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Design Interview — Step-by-Step Playbook</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --card: #111827;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent2: #a78bfa;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --border: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        .hero {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p { color: var(--muted); margin-top: 0.5rem; font-size: 1.1rem; }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .timeline-step {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        .timeline-step::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 60px;
+            bottom: -3rem;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent), var(--accent2));
+            opacity: 0.3;
+        }
+        .timeline-step:last-child::before { display: none; }
+        .step-number {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .step-content {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .step-title {
+            font-size: 1.3rem;
+            color: var(--text);
+        }
+        .time-badge {
+            background: rgba(56,189,248,0.1);
+            color: var(--accent);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .step-goal {
+            color: var(--accent2);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+        .what-to-say {
+            background: rgba(56,189,248,0.05);
+            border-left: 3px solid var(--accent);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            color: var(--text);
+        }
+        .what-to-say::before {
+            content: '🎤 "';
+            font-style: normal;
+        }
+        .what-to-say::after {
+            content: '"';
+            font-style: normal;
+        }
+        .checklist {
+            list-style: none;
+            margin: 1rem 0;
+        }
+        .checklist li {
+            padding: 0.5rem 0;
+            padding-left: 1.8rem;
+            position: relative;
+            color: var(--muted);
+        }
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+        .component-card {
+            background: rgba(56,189,248,0.03);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+        }
+        .component-card h4 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        .warning-box {
+            background: rgba(251,191,36,0.1);
+            border-left: 3px solid var(--warning);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+        .success-box {
+            background: rgba(74,222,128,0.1);
+            border-left: 3px solid var(--success);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+        .error-box {
+            background: rgba(248,113,113,0.1);
+            border-left: 3px solid var(--danger);
+            padding: 1rem 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .mermaid {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        @media (max-width: 700px) {
+            .two-col { grid-template-columns: 1fr; }
+            .timeline-step { flex-direction: column; }
+            .timeline-step::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>System Design Interview Playbook</h1>
+        <p>Step-by-step from "Hello" to "Any questions for me?"</p>
+    </div>
+
+    <div class="container">
+        <!-- STEP 0 -->
+        <div class="timeline-step">
+            <div class="step-number">0</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Before You Start</h3>
+                    <span class="time-badge">Mental Prep</span>
+                </div>
+                <p class="step-goal">Set your mindset: you're a partner to the interviewer, not a test-taker.</p>
+                
+                <div class="success-box">
+                    <strong>Golden Rule:</strong> Never jump into the solution. The first 3 minutes of questions earn you more points than 10 minutes of architecture drawing.
+                </div>
+                
+                <ul class="checklist">
+                    <li>Ask clarifying questions first</li>
+                    <li>Estimate scale before drawing boxes</li>
+                    <li>Think out loud — silence is your enemy</li>
+                    <li>It's okay to say "I don't know, but..."</li>
+                    <li>Draw as you speak — don't pre-draw in silence</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="timeline-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Clarify Requirements</h3>
+                    <span class="time-badge">3–5 minutes</span>
+                </div>
+                <p class="step-goal">Prove you can scope a problem before solving it. Separate functional from non-functional.</p>
+                
+                <div class="what-to-say">
+                    Before I propose a solution, I want to clarify requirements across five dimensions: scale, SLAs, data sources, compliance, and team constraints. This ensures I don't over-engineer or under-engineer.
+                </div>
+                
+                <div class="two-col">
+                    <div class="component-card">
+                        <h4>Functional Requirements</h4>
+                        <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                            <li>What business metrics are needed?</li>
+                            <li>Who are the consumers? (BI, ML, ops, regulators)</li>
+                            <li>What are the data sources? (DB, events, APIs, files)</li>
+                            <li>What outputs? (Dashboards, reports, model features, APIs)</li>
+                        </ul>
+                    </div>
+                    <div class="component-card">
+                        <h4>Non-Functional Requirements</h4>
+                        <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                            <li>Peak TPS / daily volume / growth projection?</li>
+                            <li>Latency budget? (API p99, report deadline)</li>
+                            <li>Availability target? (99.9%, 99.99%)</li>
+                            <li>Retention? (7 years regulatory, 2 years analytics)</li>
+                            <li>Compliance? (APRA, GDPR, PCI, data residency)</li>
+                            <li>Team size? (3 engineers + 0 SRE = managed services)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>Common Trap:</strong> Asking "Do we need gold tables?" is a solution, not a requirement. Better: "What tools does the growth team use, and what's their query pattern?"
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="timeline-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Estimate Scale</h3>
+                    <span class="time-badge">2–3 minutes</span>
+                </div>
+                <p class="step-goal">Show you can reason about capacity. Numbers demonstrate senior thinking.</p>
+                
+                <div class="what-to-say">
+                    Let me estimate scale. At 5,000 TPS peak, that's roughly 15 million transactions per day. If each event is 1KB, we're looking at 15GB per day, or about 5TB per year. Growth to 50,000 TPS means 10x in 2 years. That affects every component choice I make.
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>Dimension</th>
+                        <th>How to Estimate</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td>Throughput</td>
+                        <td>TPS × transaction size</td>
+                        <td>5K TPS × 1KB = 5MB/s raw ingest</td>
+                    </tr>
+                    <tr>
+                        <td>Storage</td>
+                        <td>Daily GB × retention days × replicas</td>
+                        <td>15GB/day × 365 × 2 replicas = ~11TB/year</td>
+                    </tr>
+                    <tr>
+                        <td>Compute</td>
+                        <td>Queries/hour × avg complexity</td>
+                        <td>100 analysts × 20 queries/day = 2K queries/day</td>
+                    </tr>
+                    <tr>
+                        <td>Network</td>
+                        <td>Ingress + egress bandwidth</td>
+                        <td>5MB/s in + 50MB/s out (BI) = 55MB/s</td>
+                    </tr>
+                </table>
+                
+                <div class="success-box">
+                    You don't need exact numbers. You need <strong>proportional reasoning</strong> — showing that 10x growth breaks the first component at ~10K TPS, not that you know the exact dollar cost.
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="timeline-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Draw the High-Level Architecture</h3>
+                    <span class="time-badge">5–8 minutes</span>
+                </div>
+                <p class="step-goal">Separate the system into latency tiers. Draw the boxes, name the tools, justify each choice.</p>
+                
+                <div class="what-to-say">
+                    I separate the architecture into two paths that share the event stream as a source of truth. The hot path serves real-time fraud scoring in sub-100ms. The cold path powers analytics, reporting, and model training. They diverge immediately after ingestion because their latency, consistency, and availability requirements are incompatible.
+                </div>
+                
+                <div class="mermaid">
+graph TB
+    subgraph Sources["📥 Sources"]
+        DB[(PostgreSQL)]
+        K[Kafka Events]
+        API[External APIs]
+    end
+
+    subgraph Ingestion["🔄 Ingestion"]
+        CDC[CDC]
+        SI[Stream Ingest]
+        BP[Batch Poll]
+    end
+
+    subgraph Hot["🔥 Hot Path<br/>&lt; 100ms"]
+        SP[Stream Processor]
+        FS[(In-Memory KV)]
+        FA[Fraud API]
+    end
+
+    subgraph Cold["❄️ Cold Path<br/>Minutes–Hours"]
+        RAW[(Raw / Bronze)]
+        PRO[(Processed / Silver)]
+        CUR[(Curated / Gold)]
+        WH[(Warehouse)]
+    end
+
+    subgraph Serve["🎯 Serving"]
+        BI[BI / Dashboards]
+        ML[ML Training]
+        REP[Reports]
+    end
+
+    DB --> CDC --> K
+    K --> SI --> SP --> FS --> FA
+    K --> RAW
+    API --> BP --> RAW
+    RAW --> PRO --> CUR --> WH
+    WH --> BI & ML & REP
+                </div>
+                
+                <div class="component-card">
+                    <h4>What to Label on Your Diagram</h4>
+                    <ul class="checklist">
+                        <li>Each box has a <strong>latency budget</strong> (&lt;10ms, &lt;100ms, minutes)</li>
+                        <li>Each arrow has a <strong>data format</strong> (Avro, Parquet, JSON)</li>
+                        <li>Hot path and cold path are <strong>visually separated</strong> (different colors or sides)</li>
+                        <li>The <strong>event log</strong> is marked as the source of truth</li>
+                        <li>Governance (quality, lineage, security) is shown as a <strong>cross-cutting layer</strong></li>
+                    </ul>
+                </div>
+                
+                <div class="error-box">
+                    <strong>Don't:</strong> Draw one unified pipeline. Don't put the fraud API reading from the warehouse. Don't forget to label which path is real-time vs. batch.
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="timeline-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Deep-Dive: Component by Component</h3>
+                    <span class="time-badge">10–15 minutes</span>
+                </div>
+                <p class="step-goal">The interviewer will pick 2–3 areas to probe. Be ready to defend every box you drew.</p>
+                
+                <div class="component-card">
+                    <h4>🔥 If They Ask About the Hot Path</h4>
+                    <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                        <li><strong>Feature store:</strong> Why in-memory KV? (sub-millisecond reads vs. 5–10ms for DB)</li>
+                        <li><strong>Exactly-once:</strong> Idempotent consumers (transaction_id as dedup key) + transactional writes</li>
+                        <li><strong>Failure:</strong> Circuit breaker + fallback. No retries for sync APIs.</li>
+                        <li><strong>Fail-open vs. closed:</strong> Revenue paths fail-open to REVIEW mode.</li>
+                        <li><strong>State TTL:</strong> 24-hour expiry so memory doesn't grow unbounded.</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>❄️ If They Ask About the Cold Path</h4>
+                    <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                        <li><strong>Storage format:</strong> Parquet + Delta Lake for ACID + time travel</li>
+                        <li><strong>Partitioning:</strong> By date for time scans, by customer_id for point lookups</li>
+                        <li><strong>S3 limit:</strong> 3,500 PUT/s per prefix → sub-partition by hour</li>
+                        <li><strong>CDC:</strong> Initial full load + ongoing changes via managed service</li>
+                        <li><strong>Schema evolution:</strong> Confluent Schema Registry + backward-compatible changes</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>📊 If They Ask About Data Modeling</h4>
+                    <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                        <li><strong>BI:</strong> Star schema (fact + dimensions). Fast GROUP BY.</li>
+                        <li><strong>Regulatory:</strong> Data Vault (hubs, links, satellites). Immutable history.</li>
+                        <li><strong>ML features:</strong> One Big Table (denormalized). Zero joins.</li>
+                    </ul>
+                </div>
+                
+                <div class="component-card">
+                    <h4>🛡️ If They Ask About Governance</h4>
+                    <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                        <li><strong>Quality:</strong> Bronze schema checks, Silver dedup, Gold reconciliation</li>
+                        <li><strong>Lineage:</strong> Column-level tracing from source to dashboard</li>
+                        <li><strong>Security:</strong> TLS in flight, KMS at rest, tokenization in Silver, masking for support</li>
+                        <li><strong>Audit:</strong> Immutable event log with features_used snapshot</li>
+                    </ul>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>Interviewer Strategy:</strong> They will drill the component that is most critical to the business (fraud API) or the one you seemed least confident about. Expect follow-ups: "What if that fails?" "How do you know it's working?" "What does this cost at 10x scale?"
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 5 -->
+        <div class="timeline-step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Discuss Trade-offs & Alternatives</h3>
+                    <span class="time-badge">3–5 minutes</span>
+                </div>
+                <p class="step-goal">Show you can reason about cost, complexity, and risk. Every choice has a downside.</p>
+                
+                <div class="what-to-say">
+                    I chose an in-memory KV for the feature store because our API budget is 150ms and we need sub-10ms feature reads. The trade-off is that it's ephemeral — if it restarts, features are recomputed from the event stream. An alternative would be a persistent KV like DynamoDB, which offers durability but 5–10ms latency, eating more of our budget. Given our team has 3 engineers and no SRE, I also bias toward managed services over self-hosted.
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>Your Choice</th>
+                        <th>Trade-off</th>
+                        <th>Alternative</th>
+                        <th>When to Switch</th>
+                    </tr>
+                    <tr>
+                        <td>In-memory KV</td>
+                        <td>Ephemeral; loses state on restart</td>
+                        <td>DynamoDB / Cassandra</td>
+                        <td>If feature payloads grow beyond RAM or durability is required</td>
+                    </tr>
+                    <tr>
+                        <td>Managed Kafka</td>
+                        <td>Higher cost than self-hosted</td>
+                        <td>Self-managed on K8s</td>
+                        <td>If team grows to 10+ with dedicated SRE</td>
+                    </tr>
+                    <tr>
+                        <td>Delta Lake on S3</td>
+                        <td>Complexity vs. raw Parquet</td>
+                        <td>Apache Iceberg / Hudi</td>
+                        <td>If ecosystem prefers Iceberg (e.g., already using Spark 3.3+)</td>
+                    </tr>
+                    <tr>
+                        <td>Snowflake warehouse</td>
+                        <td>Cost at high scale</td>
+                        <td>BigQuery / Redshift</td>
+                        <td>If already on GCP (BigQuery) or need Redshift Spectrum for lake queries</td>
+                    </tr>
+                </table>
+                
+                <div class="success-box">
+                    <strong>Key phrase:</strong> "The right choice depends on constraints. My choice is optimized for [latency/team size/cost], but if [constraint changes], I'd switch to [alternative]."
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 6 -->
+        <div class="timeline-step">
+            <div class="step-number">6</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Operational Rigor</h3>
+                    <span class="time-badge">3–5 minutes</span>
+                </div>
+                <p class="step-goal">Prove this isn't a toy system. Discuss monitoring, DR, on-call, and failure modes.</p>
+                
+                <div class="two-col">
+                    <div class="component-card">
+                        <h4>📊 Monitoring Tiers</h4>
+                        <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                            <li><strong>P0:</strong> Feature store down, API 500s, report not delivered → Page immediately</li>
+                            <li><strong>P1:</strong> Schema drift, null rate spike, consumer lag → Slack, 1 hour</li>
+                            <li><strong>P2:</strong> Cost spike, query trend → Dashboard, same day</li>
+                        </ul>
+                    </div>
+                    <div class="component-card">
+                        <h4>🌙 Disaster Recovery</h4>
+                        <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                            <li><strong>RPO:</strong> 15 minutes max data loss</li>
+                            <li><strong>RTO:</strong> 1 hour max downtime for critical pipelines</li>
+                            <li><strong>Warm standby:</strong> Secondary region, cross-region replication</li>
+                            <li><strong>Quarterly drills:</strong> Test failover, verify report generation</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="component-card">
+                    <h4>⚡ Failure Modes to Discuss</h4>
+                    <table style="margin: 0.5rem 0;">
+                        <tr>
+                            <th>Failure</th>
+                            <th>Detection</th>
+                            <th>Mitigation</th>
+                            <th>User Impact</th>
+                        </tr>
+                        <tr>
+                            <td>Feature store timeout</td>
+                            <td>Circuit breaker opens</td>
+                            <td>Fallback heuristic → REVIEW mode</td>
+                            <td>Reduced accuracy, revenue preserved</td>
+                        </tr>
+                        <tr>
+                            <td>Stream processor lag</td>
+                            <td>Consumer lag metric</td>
+                            <td>Scale partitions / add consumers</td>
+                            <td>Features stale; review volume rises</td>
+                        </tr>
+                        <tr>
+                            <td>S3 throttled</td>
+                            <td>PUT error rate</td>
+                            <td>Sub-partition by hour / add salt</td>
+                            <td>ETL delay; freshness SLA at risk</td>
+                        </tr>
+                        <tr>
+                            <td>Report validation fails</td>
+                            <td>Recon mismatch</td>
+                            <td>Block submission; P1 alert</td>
+                            <td>Report delayed; regulator notified</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="what-to-say">
+                    This isn't a proof-of-concept. I design for production from day one: immutable audit trails, quarterly DR drills, P0 alerts with runbooks, and cost monitoring per team.
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 7 -->
+        <div class="timeline-step">
+            <div class="step-number">7</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Future Evolution</h3>
+                    <span class="time-badge">2–3 minutes</span>
+                </div>
+                <p class="step-goal">Show strategic thinking. What happens at 10x scale? What would you add next?</p>
+                
+                <div class="two-col">
+                    <div class="component-card">
+                        <h4>📈 Scaling to 10x</h4>
+                        <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                            <li>Feature store shards by customer_id hash (breaks at ~10K TPS)</li>
+                            <li>S3 sub-partitions by hour (3,500 PUT/s limit per prefix)</li>
+                            <li>Materialized views in warehouse for BI query speed</li>
+                            <li>Reserved compute instances for predictable ETL</li>
+                        </ul>
+                    </div>
+                    <div class="component-card">
+                        <h4>🔮 What's Next</h4>
+                        <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                            <li>Real-time ML inference (online model updates)</li>
+                            <li>Feature store with embedding storage for deep learning</li>
+                            <li>Data mesh as team count grows to 50+</li>
+                            <li>Real-time analytics OLAP layer (Druid/ClickHouse)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="what-to-say">
+                    At 10x scale, the first bottleneck is the feature store at around 10K TPS, so I'd shard by customer_id hash. The second is S3 write throughput per prefix, so I'd add hour-level sub-partitioning. Longer term, if the org grows to 50 teams, I'd evaluate a data mesh to prevent the central platform team from becoming a bottleneck.
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 8 -->
+        <div class="timeline-step">
+            <div class="step-number">8</div>
+            <div class="step-content">
+                <div class="step-header">
+                    <h3 class="step-title">Wrap-Up & Questions</h3>
+                    <span class="time-badge">2–3 minutes</span>
+                </div>
+                <p class="step-goal">Summarize confidently. Ask a thoughtful question back.</p>
+                
+                <div class="what-to-say">
+                    To summarize: I designed a dual-path architecture. The hot path serves fraud scoring in sub-100ms using an in-memory feature store with circuit breaker fallback. The cold path powers analytics and regulatory reporting through a zone-based data lake and warehouse. The immutable event log is the audit source of truth. I bias toward managed services given the team size, and I've designed for 10x growth with sharding and tiering. What would you challenge or add?
+                </div>
+                
+                <div class="component-card">
+                    <h4>✅ Good Questions to Ask Back</h4>
+                    <ul style="padding-left: 1rem; color: var(--muted); font-size: 0.9rem;">
+                        <li>"What's the most painful data quality issue your team faces today?"</li>
+                        <li>"How does the current platform handle the 8 AM regulatory deadline? Is there a history of near-misses?"</li>
+                        <li>"What does the growth trajectory look like? Should I design for 10x in 2 years or 5 years?"</li>
+                        <li>"Are there specific tools the team is already committed to that I should integrate with?"</li>
+                    </ul>
+                </div>
+                
+                <div class="error-box">
+                    <strong>Don't ask:</strong> "Did I pass?" or "How did I do?" — it signals insecurity. Don't ask about vacation policy or salary yet.
+                </div>
+            </div>
+        </div>
+
+        <!-- TIMELINE SUMMARY -->
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-top: 2rem;">
+            <h3 style="color: var(--accent); margin-bottom: 1.5rem; text-align: center;">⏱️ 45-Minute Interview Timeline</h3>
+            <table>
+                <tr>
+                    <th>Phase</th>
+                    <th>Time</th>
+                    <th>Your Goal</th>
+                    <th>Interviewer Is Testing</th>
+                </tr>
+                <tr>
+                    <td>Requirements</td>
+                    <td>0:00–0:05</td>
+                    <td>Clarify scope, show structured thinking</td>
+                    <td>Do you ask questions or blindly design?</td>
+                </tr>
+                <tr>
+                    <td>Scale Estimation</td>
+                    <td>0:05–0:08</td>
+                    <td>Calculate rough capacity</td>
+                    <td>Can you reason about magnitude?</td>
+                </tr>
+                <tr>
+                    <td>High-Level Arch</td>
+                    <td>0:08–0:15</td>
+                    <td>Draw hot/cold separation</td>
+                    <td>Do you understand latency tiers?</td>
+                </tr>
+                <tr>
+                    <td>Deep-Dive</td>
+                    <td>0:15–0:30</td>
+                    <td>Defend 2–3 components in detail</td>
+                    <td>Do you know how it works under the hood?</td>
+                </tr>
+                <tr>
+                    <td>Trade-offs</td>
+                    <td>0:30–0:35</td>
+                    <td>Show cost/risk awareness</td>
+                    <td>Can you justify your choices?</td>
+                </tr>
+                <tr>
+                    <td>Operations</td>
+                    <td>0:35–0:40</td>
+                    <td>Discuss monitoring, DR, failure modes</td>
+                    <td>Have you operated systems in production?</td>
+                </tr>
+                <tr>
+                    <td>Future / Wrap-up</td>
+                    <td>0:40–0:45</td>
+                    <td>Show strategic thinking</td>
+                    <td>Can you think beyond the immediate problem?</td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="margin-top: 4rem; padding: 3rem 2rem; text-align: center; border-top: 2px solid var(--border);">
+            <h2 style="color: var(--accent); margin-bottom: 1rem;">🎤 You Now Have the Playbook</h2>
+            <p style="color: var(--muted); max-width: 500px; margin: 0 auto;">
+                Practice this flow 3 times out loud. Time yourself.<br>
+                The structure is your safety net.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                primaryBorderColor: '#334155',
+                lineColor: '#64748b',
+                secondaryColor: '#0f172a',
+                tertiaryColor: '#334155',
+                fontFamily: 'Segoe UI, system-ui, sans-serif'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>

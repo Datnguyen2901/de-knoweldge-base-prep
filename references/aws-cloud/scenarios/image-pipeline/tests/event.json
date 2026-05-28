@@ -1,0 +1,13 @@
+{
+  "description": "Test event for local lambda invocation",
+  "eventSource": "aws:sqs",
+  "Records": [
+    {
+      "messageId": "msg_001",
+      "body": "{\"Records\":[{\"s3\":{\"bucket\":{\"name\":\"image-pipeline-prod\"},\"object\":{\"key\":\"raw/user123/photo.jpg\"}},\"eventName\":\"ObjectCreated:Put\"}]}",
+      "attributes": {
+        "ApproximateReceiveCount": "1"
+      }
+    }
+  ]
+}

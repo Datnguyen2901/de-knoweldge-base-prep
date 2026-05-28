@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data System Design — Complete Interview Study Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --card: #111827;
+            --card-hover: #1a2236;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent2: #a78bfa;
+            --accent3: #f472b6;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --border: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        .hero {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+            border-bottom: 1px solid var(--border);
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .section {
+            margin-bottom: 4rem;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .section-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--text);
+        }
+        .principle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .principle-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .principle-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+        .principle-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .principle-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: var(--accent);
+        }
+        .principle-card p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .mermaid {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(167,139,250,0.1));
+            border-left: 4px solid var(--accent);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        .warning-box {
+            background: rgba(251,191,36,0.1);
+            border-left: 4px solid var(--warning);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        .error-box {
+            background: rgba(248,113,113,0.1);
+            border-left: 4px solid var(--danger);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        .success-box {
+            background: rgba(74,222,128,0.1);
+            border-left: 4px solid var(--success);
+            border-radius: 0 12px 12px 0;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--card);
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+        tr:hover {
+            background: rgba(56,189,248,0.03);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .badge-online { background: var(--danger); color: white; }
+        .badge-near { background: var(--warning); color: #000; }
+        .badge-batch { background: var(--success); color: #000; }
+        .badge-good { background: rgba(74,222,128,0.2); color: var(--success); border: 1px solid var(--success); }
+        .badge-bad { background: rgba(248,113,113,0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .code-block {
+            background: #070c18;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            color: var(--text);
+        }
+        .checklist {
+            list-style: none;
+        }
+        .checklist li {
+            padding: 0.6rem 0;
+            padding-left: 2rem;
+            position: relative;
+        }
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .toc {
+            position: sticky;
+            top: 2rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        .toc a {
+            color: var(--muted);
+            text-decoration: none;
+            display: block;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .toc a:hover {
+            color: var(--accent);
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .toc { position: static; }
+            .two-col { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+        .score-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .score-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .score-dot.pass { background: var(--success); }
+        .score-dot.partial { background: var(--warning); }
+        .score-dot.fail { background: var(--danger); }
+        .interview-tip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .interview-tip strong {
+            color: var(--accent2);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>🏗️ Data System Design</h1>
+        <p>Complete Interview Study Guide — Principles, Patterns, Pitfalls, and Delivery</p>
+    </div>
+
+    <div class="main-grid">
+        <aside>
+            <div class="toc">
+                <strong style="color: var(--text); display: block; margin-bottom: 1rem;">Table of Contents</strong>
+                <a href="#principles">1. The 5 Principles</a>
+                <a href="#latency">2. Latency Tiers</a>
+                <a href="#sync">3. Synchronous APIs</a>
+                <a href="#fail">4. Fail-Open vs Closed</a>
+                <a href="#truth">5. Source of Truth</a>
+                <a href="#team">6. Team Size</a>
+                <a href="#architecture">7. Core Architecture</a>
+                <a href="#zones">8. Storage Zones</a>
+                <a href="#feedback">9. Feedback Loops</a>
+                <a href="#failure">10. Failure Handling</a>
+                <a href="#governance">11. Governance</a>
+                <a href="#scale">12. Scalability</a>
+                <a href="#cost">13. Cost Optimization</a>
+                <a href="#common">14. Common Pitfalls</a>
+                <a href="#delivery">15. Interview Delivery</a>
+                <a href="#substitution">16. Tool Substitution</a>
+                <a href="#lessons">17. Mock Interview Lessons</a>
+            </div>
+        </aside>
+
+        <main>
+            <!-- PRINCIPLES SECTION -->
+            <div class="section" id="principles">
+                <div class="section-header">
+                    <div class="section-number">1</div>
+                    <h2 class="section-title">The 5 Non-Negotiable Principles</h2>
+                </div>
+
+                <div class="principle-grid">
+                    <div class="principle-card">
+                        <div class="principle-icon">⚡</div>
+                        <h3>Latency Tiers</h3>
+                        <p>Online (&lt;100ms), Near Real-Time (seconds), Batch (hours). Mixing them in one pipeline is the #1 architectural mistake.</p>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon">🔒</div>
+                        <h3>Sync APIs Don't Retry</h3>
+                        <p>If a user is waiting, you get one shot. Use circuit breaker + fallback. Never exponential backoff or queues for sync APIs.</p>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon">🚪</div>
+                        <h3>Fail-Open vs Closed</h3>
+                        <p>Revenue-critical paths fail-open (REVIEW mode). Safety-critical paths fail-closed. The decision is business cost, not technical purity.</p>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon">📜</div>
+                        <h3>Event Log = Truth</h3>
+                        <p>The immutable transaction event with features_used snapshot is the audit source of truth. Cache and warehouse are replicas.</p>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon">👥</div>
+                        <h3>Team Size Rules All</h3>
+                        <p>3 engineers + no SRE = managed services only. A system you cannot operate is a system that will fail.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LATENCY TIERS -->
+            <div class="section" id="latency">
+                <div class="section-header">
+                    <div class="section-number">2</div>
+                    <h2 class="section-title">Latency Tiers Determine Architecture</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Tier</th>
+                        <th>Latency</th>
+                        <th>Storage</th>
+                        <th>Compute</th>
+                        <th>Consistency</th>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-online">Online</span></td>
+                        <td>&lt; 100ms</td>
+                        <td>In-memory KV, local cache</td>
+                        <td>Stateless API, stream processor</td>
+                        <td>Eventual (acceptable)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-near">Near RT</span></td>
+                        <td>Seconds–Minutes</td>
+                        <td>Fast query engine, materialized view</td>
+                        <td>Stream processing, incremental ETL</td>
+                        <td>Eventual to strong</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-batch">Batch</span></td>
+                        <td>Minutes–Hours</td>
+                        <td>Data warehouse, columnar lake</td>
+                        <td>Scheduled DAGs, distributed SQL</td>
+                        <td>Strong (for reconciliation)</td>
+                    </tr>
+                </table>
+
+                <div class="mermaid">
+graph TB
+    subgraph Sources["📥 Sources"]
+        DB[(Transactional DB)]
+        ES[Event Stream]
+        API[External APIs]
+    end
+
+    subgraph Online["🔴 Online Tier<br/>&lt; 100ms"]
+        SP[Stream Processor]
+        KV[(In-Memory KV)]
+        SVC[Decision API]
+    end
+
+    subgraph NearRT["🟡 Near Real-Time<br/>Seconds–Minutes"]
+        Inc[Incremental ETL]
+        FQ[(Fast Query Engine)]
+        Dash[Operational Dashboards]
+    end
+
+    subgraph Batch["🟢 Batch Tier<br/>Minutes–Hours"]
+        ETL[Batch ETL]
+        WH[(Data Warehouse)]
+        RPT[Reports / ML Training]
+    end
+
+    DB --> ES
+    ES --> SP
+    SP --> KV
+    KV --> SVC
+
+    ES --> Inc
+    Inc --> FQ
+    FQ --> Dash
+
+    DB --> ETL
+    API --> ETL
+    ETL --> WH
+    WH --> RPT
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Interview Phrase:</strong><br>
+                    "I separate the architecture into latency tiers. The scoring API is online — it needs sub-100ms feature serving. The regulatory report is batch — it can run overnight. These are separate pipelines because their latency, availability, and consistency requirements are incompatible."
+                </div>
+            </div>
+
+            <!-- SYNC APIs -->
+            <div class="section" id="sync">
+                <div class="section-header">
+                    <div class="section-number">3</div>
+                    <h2 class="section-title">Synchronous APIs Cannot Retry</h2>
+                </div>
+
+                <div class="two-col">
+                    <div class="error-box">
+                        <strong>❌ NEVER SAY THIS</strong><br>
+                        "We'll retry 3 times with exponential backoff and put the request in a dead-letter queue."
+                        <br><br>
+                        <em>Why wrong: The user is standing at checkout. They abandon after 3 seconds. A fraud authorization cannot be "processed later."</em>
+                    </div>
+                    <div class="success-box">
+                        <strong>✅ ALWAYS SAY THIS</strong><br>
+                        "Circuit breaker with fallback. If the feature store times out after 50ms, the circuit opens and we fall back to a simplified heuristic."
+                        <br><br>
+                        <em>Why right: The user gets an immediate response. The fallback trades accuracy for availability.</em>
+                    </div>
+                </div>
+
+                <h3>Circuit Breaker States</h3>
+                <table>
+                    <tr>
+                        <th>State</th>
+                        <th>Trigger</th>
+                        <th>Behavior</th>
+                        <th>User Impact</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Closed</strong></td>
+                        <td>Normal operation</td>
+                        <td>Full model + feature store</td>
+                        <td>Optimal accuracy, normal latency</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Open</strong></td>
+                        <td>3 failures in 30s</td>
+                        <td>Skip feature store, use fallback rules</td>
+                        <td>Slightly reduced accuracy, same speed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Half-Open</strong></td>
+                        <td>After 60s cooldown</td>
+                        <td>Test 1 request, if success → Close</td>
+                        <td>Gradual recovery, monitored</td>
+                    </tr>
+                </table>
+
+                <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant A as API
+    participant CB as Circuit Breaker
+    participant FS as Feature Store
+    participant FB as Fallback Rules
+
+    U->>A: Checkout Request
+    A->>CB: Check Feature Store
+    CB->>FS: Query (timeout 50ms)
+
+    alt FS Available (10ms)
+        FS-->>CB: Features
+        CB-->>A: Full Model Decision
+        A-->>U: APPROVE/DECLINE (100ms)
+    else FS Timeout
+        FS--xCB: Timeout
+        CB->>FB: Fallback Heuristic
+        FB-->>CB: Payload-Only Decision
+        CB-->>A: REVIEW/Safe Default
+        A-->>U: APPROVED (Flag for Review)
+    end
+                </div>
+
+                <div class="warning-box">
+                    <strong>Key Rule:</strong> If the user is staring at a loading spinner, you cannot retry. Use a circuit breaker + fallback. The fallback trades accuracy for availability.
+                </div>
+            </div>
+
+            <!-- FAIL OPEN -->
+            <div class="section" id="fail">
+                <div class="section-header">
+                    <div class="section-number">4</div>
+                    <h2 class="section-title">Fail-Open vs. Fail-Closed</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Correct Default</th>
+                        <th>Business Justification</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Revenue-critical</strong><br>Payments, checkout, orders</td>
+                        <td><span class="badge badge-online">FAIL-OPEN</span></td>
+                        <td>Declining all transactions costs more in lost revenue than accepting controlled risk. Flag for post-hoc review.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Safety-critical</strong><br>Medical, aviation, physical control</td>
+                        <td><span class="badge badge-batch">FAIL-CLOSED</span></td>
+                        <td>Risk of physical harm outweighs availability. Stop everything until verified safe.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Internal analytics</strong><br>Dashboards, reports</td>
+                        <td>Either</td>
+                        <td>No direct user or safety impact. Choose based on SLA and cost.</td>
+                    </tr>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>Business Justification Framework:</strong><br>
+                    "During a 4-minute outage at 8,000 TPS, failing closed would decline ~1.9 million transactions — potentially millions in lost revenue and customer trust. Instead, we fail-open to REVIEW mode: approve but flag for post-transaction review. The chargeback cost is lower than the revenue loss."
+                </div>
+
+                <h3>Fallback Hierarchy</h3>
+                <div class="code-block">
+Level 1: Full Model + Feature Store (normal)
+    ↓ (feature store timeout after 50ms)
+Level 2: Simplified Heuristic
+         (amount + merchant category + geography only)
+    ↓ (heuristic unavailable or times out)
+Level 3: Safe Default — REVIEW Mode
+         (approve transaction, flag for post-hoc manual review)
+                </div>
+            </div>
+
+            <!-- SOURCE OF TRUTH -->
+            <div class="section" id="truth">
+                <div class="section-header">
+                    <div class="section-number">5</div>
+                    <h2 class="section-title">Event Log = Audit Source of Truth</h2>
+                </div>
+
+                <div class="mermaid">
+graph LR
+    subgraph Hierarchy["🏛️ Source of Truth Hierarchy"]
+        direction TB
+        T1["<b>Tier 1: Immutable Event Log</b><br/>Append-only, never modified<br/>✅ Audit Authority"]
+        T2["<b>Tier 2: Source Database</b><br/>Current state, no derived features<br/>⚠️ Authoritative for state only"]
+        T3["<b>Tier 3: Analytical Warehouse</b><br/>Transformed, lags behind<br/>❌ Not authoritative for audit"]
+        T4["<b>Tier 4: Serving Cache</b><br/>Eventually consistent, ephemeral<br/>❌ Never authoritative"]
+    end
+                </div>
+
+                <h3>The Immutable Event Structure</h3>
+                <div class="code-block">
+{
+  "transaction_id": "tx-abc-123",
+  "timestamp": "2024-01-15T14:23:01Z",
+  "fraud_decision": "APPROVE",
+  "model_version": "v2.4.1",
+  "features_used": {
+    "user_velocity_score": 4,
+    "amount_deviation_pct": 230,
+    "device_trust_score": 0.87
+  },
+  "audit_chain": [
+    "postgres-cdc",
+    "stream-processor",
+    "feature-store-lookup",
+    "model-inference"
+  ]
+}
+                </div>
+
+                <div class="two-col">
+                    <div class="error-box">
+                        <strong>❌ NEVER SAY</strong><br>
+                        "The cache has the most up-to-date value, so that's the source of truth for audit."
+                        <br><br>
+                        <em>Cache is eventually consistent and ephemeral. It can lag, crash, or restart empty.</em>
+                    </div>
+                    <div class="success-box">
+                        <strong>✅ ALWAYS SAY</strong><br>
+                        "The immutable event log with features_used snapshot is the audit record. The cache and warehouse are replicas with their own lag."
+                        <br><br>
+                        <em>Append-only, lineage-traced, never modified.</em>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEAM SIZE -->
+            <div class="section" id="team">
+                <div class="section-header">
+                    <div class="section-number">6</div>
+                    <h2 class="section-title">Team Size Determines Operational Model</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Team Profile</th>
+                        <th>Operational Model</th>
+                        <th>Justification</th>
+                    </tr>
+                    <tr>
+                        <td>10+ engineers + SRE</td>
+                        <td>Can consider self-hosted</td>
+                        <td>Custom tuning, cost optimization, deep expertise</td>
+                    </tr>
+                    <tr>
+                        <td>3–5 engineers, no SRE</td>
+                        <td><strong>Managed services only</strong></td>
+                        <td>Upgrades, monitoring, on-call consume entire team capacity</td>
+                    </tr>
+                    <tr>
+                        <td>Solo data engineer</td>
+                        <td>SaaS-first, serverless</td>
+                        <td>Zero infrastructure management. Code-only operations.</td>
+                    </tr>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>Interview Phrase:</strong><br>
+                    "Given a team of three data engineers without dedicated SRE, I bias heavily toward managed services. The operational burden of self-hosting stream processing — upgrades, state management, partition rebalancing, on-call — would consume the entire team's capacity and leave no room for actual data engineering."
+                </div>
+            </div>
+
+            <!-- CORE ARCHITECTURE -->
+            <div class="section" id="architecture">
+                <div class="section-header">
+                    <div class="section-number">7</div>
+                    <h2 class="section-title">Core Architecture Pattern</h2>
+                </div>
+
+                <div class="mermaid">
+graph TB
+    subgraph Sources["📥 Source Layer"]
+        DB[(Transactional DB)]
+        ES[Event Stream]
+        EXT[External APIs]
+    end
+
+    subgraph Ingestion["🔄 Ingestion Layer"]
+        CDC[CDC / Replication]
+        SI[Stream Ingest]
+        BP[Batch Polling]
+    end
+
+    subgraph Hot["🔥 Hot Path<br/>Online Serving"]
+        SP[Stream Processor]
+        OS[(Online Store<br/>In-Memory / KV)]
+        API[Decision API]
+    end
+
+    subgraph Cold["❄️ Cold Path<br/>Analytics / Audit"]
+        RAW[(Raw / Bronze<br/>Immutable)]
+        PRO[(Processed / Silver)]
+        CUR[(Curated / Gold)]
+    end
+
+    subgraph Serve["🎯 Serving Layer"]
+        BI[BI / Dashboards]
+        ML[ML Training]
+        REP[Regulatory Reports]
+        OPS[Operational Dashboards]
+    end
+
+    subgraph Gov["🛡️ Governance"]
+        Q[Data Quality]
+        L[Data Lineage]
+        A[Audit Logging]
+        E[Encryption]
+    end
+
+    DB --> CDC
+    ES --> SI
+    EXT --> BP
+
+    SI --> SP
+    SP --> OS
+    OS --> API
+
+    SI --> RAW
+    CDC --> RAW
+    BP --> RAW
+
+    RAW --> PRO
+    PRO --> CUR
+
+    CUR --> BI
+    CUR --> ML
+    CUR --> REP
+    CUR --> OPS
+
+    Gov -.-> Hot
+    Gov -.-> Cold
+    Gov -.-> Serve
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Universal Pattern:</strong> Every system with both real-time and analytical requirements follows this dual-path architecture. The hot path and cold path share the event stream as a source of truth but diverge immediately after ingestion. They never share a serving layer.
+                </div>
+            </div>
+
+            <!-- STORAGE ZONES -->
+            <div class="section" id="zones">
+                <div class="section-header">
+                    <div class="section-number">8</div>
+                    <h2 class="section-title">Storage Zone Definitions</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Zone</th>
+                        <th>Characteristics</th>
+                        <th>Immutable?</th>
+                        <th>Audience</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Raw / Bronze</strong></td>
+                        <td>Exactly as received. Schema-on-read. Partitioned by ingestion time. Time travel enabled.</td>
+                        <td>✅ Yes</td>
+                        <td>Data engineers, auditors</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Processed / Silver</strong></td>
+                        <td>Deduplicated, validated, standardized. Schema enforced. PII tokenized.</td>
+                        <td>✅ Yes (append-only corrections)</td>
+                        <td>Data engineers, analysts</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Curated / Gold</strong></td>
+                        <td>Aggregated, modeled, optimized for query. Business logic applied.</td>
+                        <td>❌ No (refreshed periodically)</td>
+                        <td>Analysts, ML engineers, regulators</td>
+                    </tr>
+                </table>
+
+                <div class="warning-box">
+                    <strong>Critical:</strong> Raw/Bronze is immutable. If data is wrong, you don't update it — you append a correction record with valid_from/valid_to timestamps. This preserves the audit trail that regulators require.
+                </div>
+            </div>
+
+            <!-- FEEDBACK LOOPS -->
+            <div class="section" id="feedback">
+                <div class="section-header">
+                    <div class="section-number">9</div>
+                    <h2 class="section-title">The Feedback Loop</h2>
+                </div>
+
+                <div class="mermaid">
+graph LR
+    D[Decision Made<br/>APPROVE/REVIEW/DECLINE]
+
+    subgraph Short["🔥 Short Loop<br/>Milliseconds"]
+        S1[Update Online Store]
+        S2[Increment Counters]
+        S3[Ready for Next Request]
+    end
+
+    subgraph Long["❄️ Long Loop<br/>Hours/Days/Weeks"]
+        L1[Event → Raw Storage]
+        L2[BI Dashboards]
+        L3[Model Retraining]
+        L4[Regulatory Audit]
+    end
+
+    subgraph Outcome["Outcome Arrives"]
+        O1[SETTLED ✓]
+        O2[CHARGEBACK ✗]
+        O3[REVIEW CONFIRMED]
+    end
+
+    D --> Short
+    D --> Long
+    Long --> Outcome
+    Outcome --> L3
+                </div>
+
+                <div class="two-col">
+                    <div class="principle-card">
+                        <h3>🔥 Short Loop</h3>
+                        <p>The decision immediately updates real-time state for the next decision. A declined transaction changes the user's risk profile for their next attempt in 5 minutes.</p>
+                    </div>
+                    <div class="principle-card">
+                        <h3>❄️ Long Loop</h3>
+                        <p>The decision outcome flows through the warehouse to train the next model version and satisfy audit requirements. Chargebacks arriving weeks later become labeled training data.</p>
+                    </div>
+                </div>
+
+                <div class="error-box">
+                    <strong>Critical: Point-in-Time Correctness</strong><br>
+                    When retraining a model on historical data, the features used for training must match exactly what the online system would have seen at that moment. Using "future" data to predict the past is <strong>data leakage</strong> and invalidates the model.
+                </div>
+            </div>
+
+            <!-- FAILURE HANDLING -->
+            <div class="section" id="failure">
+                <div class="section-header">
+                    <div class="section-number">10</div>
+                    <h2 class="section-title">Failure Handling Patterns</h2>
+                </div>
+
+                <div class="mermaid">
+graph TB
+    subgraph Normal["✅ Normal State"]
+        API1[API]
+        CB1{"Circuit<br/>Breaker<br/>CLOSED"}
+        FS1[(Feature Store)]
+        M1[Full Model]
+        R1[APPROVE/DECLINE]
+    end
+
+    subgraph Degraded["⚠️ Degraded State"]
+        API2[API]
+        CB2{"Circuit<br/>Breaker<br/>OPEN"}
+        FB[Fallback Rules]
+        R2[APPROVE with Flag]
+    end
+
+    subgraph Critical["🔴 Critical State"]
+        API3[API]
+        CB3{"Circuit<br/>Breaker<br/>HALF-OPEN"}
+        REV[REVIEW Mode]
+        R3[REVIEW for Post-Hoc]
+    end
+
+    API1 --> CB1 --> FS1 --> M1 --> R1
+    API2 --> CB2 --> FB --> R2
+    API3 --> CB3 --> REV --> R3
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Failure</th>
+                        <th>Response</th>
+                        <th>User Sees</th>
+                        <th>Business Impact</th>
+                    </tr>
+                    <tr>
+                        <td>Feature store timeout</td>
+                        <td>Circuit breaker OPEN → Fallback rules</td>
+                        <td>Transaction approved instantly</td>
+                        <td>Reduced accuracy, same revenue</td>
+                    </tr>
+                    <tr>
+                        <td>Fallback rules also fail</td>
+                        <td>Fail-open to REVIEW mode</td>
+                        <td>Transaction approved, flagged for review</td>
+                        <td>Some fraud risk, revenue preserved</td>
+                    </tr>
+                    <tr>
+                        <td>Stream processor lag</td>
+                        <td>Alert on consumer lag metric</td>
+                        <td>No direct user impact</td>
+                        <td>Features become stale; manual review volume rises</td>
+                    </tr>
+                    <tr>
+                        <td>Raw storage (S3) throttled</td>
+                        <td>Backpressure to producer; add sub-partitions</td>
+                        <td>No direct user impact</td>
+                        <td>ETL delays; data freshness SLA at risk</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- GOVERNANCE -->
+            <div class="section" id="governance">
+                <div class="section-header">
+                    <div class="section-number">11</div>
+                    <h2 class="section-title">Governance & Compliance</h2>
+                </div>
+
+                <div class="three-col">
+                    <div class="principle-card">
+                        <div class="principle-icon" style="background: rgba(56,189,248,0.1);">🔐</div>
+                        <h3>Security</h3>
+                        <ul style="color: var(--muted); font-size: 0.9rem; padding-left: 1rem;">
+                            <li>Encryption at rest (customer-managed keys)</li>
+                            <li>Encryption in transit (TLS)</li>
+                            <li>PII tokenization / masking</li>
+                            <li>Row/column-level access control</li>
+                        </ul>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon" style="background: rgba(167,139,250,0.1);">📊</div>
+                        <h3>Data Quality</h3>
+                        <ul style="color: var(--muted); font-size: 0.9rem; padding-left: 1rem;">
+                            <li>Schema validation at ingestion</li>
+                            <li>Null rate monitoring</li>
+                            <li>Uniqueness checks</li>
+                            <li>Freshness SLAs per table</li>
+                        </ul>
+                    </div>
+                    <div class="principle-card">
+                        <div class="principle-icon" style="background: rgba(244,114,182,0.1);">🔗</div>
+                        <h3>Lineage</h3>
+                        <ul style="color: var(--muted); font-size: 0.9rem; padding-left: 1rem;">
+                            <li>Source → transformation → destination</li>
+                            <li>Column-level lineage</li>
+                            <li>Impact analysis</li>
+                            <li>Regulatory provenance</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Compliance by Design:</strong> Compliance is not a layer you bolt on later. It is built into the architecture from day one: encryption at ingestion, tokenization in the processed layer, lineage tracking at every transformation, and immutable audit logs that regulators can query directly.
+                </div>
+            </div>
+
+            <!-- SCALABILITY -->
+            <div class="section" id="scale">
+                <div class="section-header">
+                    <div class="section-number">12</div>
+                    <h2 class="section-title">Scalability & Bottlenecks</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Scaling Limit</th>
+                        <th>Breaks At</th>
+                        <th>Mitigation</th>
+                    </tr>
+                    <tr>
+                        <td>In-memory feature store</td>
+                        <td>~10K connections/shard; RAM per shard</td>
+                        <td>10K–15K TPS</td>
+                        <td>Shard by customer_id hash; cluster mode</td>
+                    </tr>
+                    <tr>
+                        <td>Raw storage (S3 prefix)</td>
+                        <td>3,500 PUT/s per prefix</td>
+                        <td>~10K TPS if single date prefix</td>
+                        <td>Sub-partition by hour or random salt</td>
+                    </tr>
+                    <tr>
+                        <td>Stream processor state</td>
+                        <td>Checkpoint duration grows with state</td>
+                        <td>15K–20K TPS (checkpoint > 1 min)</td>
+                        <td>Increase checkpoint interval; shard state</td>
+                    </tr>
+                    <tr>
+                        <td>Data warehouse</td>
+                        <td>Concurrent query limit; scan volume</td>
+                        <td>25K TPS (500GB+ daily)</td>
+                        <td>Materialized views; clustering keys; result caching</td>
+                    </tr>
+                    <tr>
+                        <td>Kafka partitions</td>
+                        <td>~10K partitions manageable; >20K hard</td>
+                        <td>25K TPS (if 1 partition = 1K TPS)</td>
+                        <td>Partition by hash; add consumer groups</td>
+                    </tr>
+                </table>
+
+                <div class="warning-box">
+                    <strong>The #1 Hidden Bottleneck:</strong> S3 has a limit of 3,500 PUT operations per second per prefix. At 5,000 TPS, if all writes go to <code>dt=2024-01-01/</code>, you will be throttled. The fix is sub-partitioning: <code>dt=2024-01-01/hour=14/</code> or adding a random salt to distribute writes.
+                </div>
+            </div>
+
+            <!-- COST -->
+            <div class="section" id="cost">
+                <div class="section-header">
+                    <div class="section-number">13</div>
+                    <h2 class="section-title">Cost Optimization at Scale</h2>
+                </div>
+
+                <div class="three-col">
+                    <div class="principle-card">
+                        <h3>💾 Storage Tiering</h3>
+                        <p style="color: var(--muted); font-size: 0.9rem;">Hot (frequent) → Warm (30 days) → Cold (90 days) → Archive (7 years). Lifecycle policies automate this.</p>
+                    </div>
+                    <div class="principle-card">
+                        <h3>⚡ Reserved Compute</h3>
+                        <p style="color: var(--muted); font-size: 0.9rem;">For predictable workloads (daily ETL), reserve at 1.5x peak capacity. On-demand only for ad-hoc queries.</p>
+                    </div>
+                    <div class="principle-card">
+                        <h3>🔍 Partition Pruning</h3>
+                        <p style="color: var(--muted); font-size: 0.9rem;">Ensure every query filters on partition keys. One full-table scan can cost more than a month of proper queries.</p>
+                    </div>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Cost Driver</th>
+                        <th>Scales...</th>
+                        <th>Optimization</th>
+                    </tr>
+                    <tr>
+                        <td>Storage (S3/Data Lake)</td>
+                        <td>Linearly with data volume</td>
+                        <td>Tiering, compression (Parquet + Snappy/Zstd)</td>
+                    </tr>
+                    <tr>
+                        <td>Warehouse compute</td>
+                        <td>Super-linearly if unoptimized</td>
+                        <td>Reserved instances, query caching, partition pruning</td>
+                    </tr>
+                    <tr>
+                        <td>Stream processing</td>
+                        <td>Linearly with TPS</td>
+                        <td>Horizontal scaling, state size management</td>
+                    </tr>
+                    <tr>
+                        <td>Feature store (memory)</td>
+                        <td>Linearly with key cardinality</td>
+                        <td>TTL eviction, sharding, embedding compression</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- COMMON PITFALLS -->
+            <div class="section" id="common">
+                <div class="section-header">
+                    <div class="section-number">14</div>
+                    <h2 class="section-title">Common Pitfalls to Avoid</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>In Interview</th>
+                        <th>❌ Never Say</th>
+                        <th>✅ Say Instead</th>
+                    </tr>
+                    <tr>
+                        <td>Sync API failure</td>
+                        <td>"Retry with exponential backoff"</td>
+                        <td>"Circuit breaker with fallback rules. The user is waiting — one shot only."</td>
+                    </tr>
+                    <tr>
+                        <td>Revenue path outage</td>
+                        <td>"Fail closed to be safe"</td>
+                        <td>"Fail open to REVIEW mode. Revenue loss from declining everything exceeds fraud risk."</td>
+                    </tr>
+                    <tr>
+                        <td>Audit source of truth</td>
+                        <td>"The cache is closest to source"</td>
+                        <td>"The immutable event log with features_used snapshot is the audit record. Cache is a replica."</td>
+                    </tr>
+                    <tr>
+                        <td>Tool justification</td>
+                        <td>"Managed services are better"</td>
+                        <td>"Given our team size and SRE constraints, managed services trade cost for operational reliability."</td>
+                    </tr>
+                    <tr>
+                        <td>Requirements</td>
+                        <td>"Do we need gold tables?"</td>
+                        <td>"What tools do the growth team use, and what's their query pattern?"</td>
+                    </tr>
+                    <tr>
+                        <td>Scaling</td>
+                        <td>"Scale vertically" (first answer)</td>
+                        <td>"Horizontal scaling preferred — no downtime. Vertical requires restart and has ceiling."</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- DELIVERY -->
+            <div class="section" id="delivery">
+                <div class="section-header">
+                    <div class="section-number">15</div>
+                    <h2 class="section-title">Interview Delivery Checklist</h2>
+                </div>
+
+                <div class="interview-tip">
+                    <strong>🎯 Opening (First 30 Seconds)</strong>
+                    <div class="code-block" style="margin: 1rem 0 0 0;">
+"Before I propose a solution, I want to clarify requirements across five dimensions:
+1. Scale and volume
+2. SLAs and latency requirements
+3. Data sources and integration patterns
+4. Security, compliance, and governance constraints
+5. Team size and operational model
+
+This ensures I don't over-engineer or under-engineer the solution."
+                    </div>
+                </div>
+
+                <h3>Architecture Presentation Order</h3>
+                <ul class="checklist">
+                    <li>Draw the hot path and cold path as <strong>two separate diagrams</strong></li>
+                    <li>Label each tier with its <strong>latency budget</strong></li>
+                    <li>Explain <strong>why</strong> they cannot share a serving layer</li>
+                    <li>Describe the <strong>feedback loop</strong> from decision → outcome → model improvement</li>
+                    <li>Name the <strong>source of truth</strong> for audit (the immutable event log)</li>
+                    <li>Describe the <strong>circuit breaker + fallback</strong> for the hot path</li>
+                    <li>Justify <strong>managed vs. self-hosted</strong> based on team size</li>
+                    <li>Mention <strong>one concrete governance control</strong> (encryption, lineage, or quality checks)</li>
+                    <li>Discuss <strong>what breaks first at 10x scale</strong> and how you mitigate</li>
+                    <li>Name your <strong>single biggest cost optimization</strong></li>
+                </ul>
+
+                <div class="success-box">
+                    <strong>💡 Pro Tip:</strong> If you make a mistake mid-interview, say <em>"Let me reconsider — [corrected reasoning]. My initial answer missed [constraint]. The corrected approach is [new approach]."</em> Interviewers respect self-correction more than stubborn wrong answers.
+                </div>
+            </div>
+
+            <!-- TOOL SUBSTITUTION -->
+            <div class="section" id="substitution">
+                <div class="section-header">
+                    <div class="section-number">16</div>
+                    <h2 class="section-title">Tool-Agnostic Substitution Guide</h2>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Requirement</th>
+                        <th>Tool Category</th>
+                        <th>If You Know...</th>
+                        <th>Say This Instead of...</th>
+                    </tr>
+                    <tr>
+                        <td>Sub-100ms feature serving</td>
+                        <td>In-memory KV</td>
+                        <td>Memcached</td>
+                        <td>"An in-memory key-value store with sub-millisecond reads" (instead of Redis)</td>
+                    </tr>
+                    <tr>
+                        <td>Distributed KV at scale</td>
+                        <td>Distributed KV</td>
+                        <td>Cassandra</td>
+                        <td>"A distributed key-value store with tunable consistency" (instead of DynamoDB)</td>
+                    </tr>
+                    <tr>
+                        <td>Stateful stream aggregation</td>
+                        <td>Stream processor</td>
+                        <td>Spark Streaming</td>
+                        <td>"A stream processing engine with checkpoint-based exactly-once semantics" (instead of Flink)</td>
+                    </tr>
+                    <tr>
+                        <td>Workflow orchestration</td>
+                        <td>Orchestrator</td>
+                        <td>Airflow</td>
+                        <td>"A DAG-based workflow orchestrator with retry and backfill" (instead of Dagster/Prefect)</td>
+                    </tr>
+                    <tr>
+                        <td>Analytical warehouse</td>
+                        <td>Columnar warehouse</td>
+                        <td>Redshift</td>
+                        <td>"A columnar analytical database with separated storage and compute" (instead of Snowflake)</td>
+                    </tr>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>The Formula:</strong><br>
+                    "For [requirement], I need a [tool category] with [property]. I'd evaluate [tool I know] against criteria: [latency], [scale], [ops burden], [compliance]. It fits because [reason]."
+                </div>
+            </div>
+
+            <!-- MOCK LESSONS -->
+            <div class="section" id="lessons">
+                <div class="section-header">
+                    <div class="section-number">17</div>
+                    <h2 class="section-title">Mock Interview Lessons</h2>
+                </div>
+
+                <div class="two-col">
+                    <div class="error-box">
+                        <strong>❌ Round 3 Mistakes</strong>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                            <li>Conflated batch and real-time into one pipeline</li>
+                            <li>Proposed retry + DLQ for synchronous fraud API</li>
+                            <li>Said "fail-closed" for revenue-critical path</li>
+                            <li>Called cache the "source of truth" for audit</li>
+                            <li>No specificity on latency numbers or scaling limits</li>
+                        </ul>
+                    </div>
+                    <div class="success-box">
+                        <strong>✅ Round 3 Re-Test Fixes</strong>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+                            <li>Separated hot path (online) from cold path (batch)</li>
+                            <li>Circuit breaker + fallback (no retry)</li>
+                            <li>Fail-open to REVIEW for revenue preservation</li>
+                            <li>Immutable event log as audit source of truth</li>
+                            <li>Storage tiering + reserved instances for cost</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>The 8 Critical Fixes (Memorize These)</h3>
+                <table>
+                    <tr>
+                        <th>#</th>
+                        <th>Fix</th>
+                        <th>One-Sentence Summary</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Hot/Cold Path</td>
+                        <td>Separate real-time pipeline with online store from batch analytics pipeline.</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Online Feature Store</td>
+                        <td>In-memory KV serves pre-computed features in &lt;10ms; warehouse serves BI in seconds.</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Separate Serving Layers</td>
+                        <td>Online API reads from KV; dashboards read from warehouse; never the same physical table.</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Managed CDC</td>
+                        <td>Managed CDC does initial full load + ongoing change capture; not just "for historical data."</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Delta Lake + Bucketing</td>
+                        <td>Partition by date, bucket by entity for fast lookups. Schema registry for evolution.</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Regulatory Pipeline</td>
+                        <td>02:00 start → validation → encryption → SFTP by 07:30 → warm standby for hard deadline.</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>Concrete Compliance</td>
+                        <td>Encryption, tokenized PII, column masking, lineage, audit logs, quarterly DR drills.</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>Managed Service-First</td>
+                        <td>Small team + no SRE = managed services. Nothing self-hosted on K8s.</td>
+                    </tr>
+                </table>
+
+                <div class="highlight-box">
+                    <strong>🎤 The Winning One-Liner:</strong><br>
+                    "I separate the architecture into latency tiers: a hot path for sub-100ms serving with a circuit breaker and fallback, and a cold path for batch analytics and audit. The immutable event log is the source of truth — the cache and warehouse are replicas. I fail revenue-critical paths open to REVIEW mode because the cost of lost transactions exceeds the fraud risk."
+                </div>
+            </div>
+
+            <div style="margin-top: 4rem; padding: 3rem 2rem; text-align: center; border-top: 2px solid var(--border);">
+                <h2 style="color: var(--accent); margin-bottom: 1rem;">🎤 You're Ready</h2>
+                <p style="color: var(--muted); max-width: 500px; margin: 0 auto;">
+                    Tool-agnostic. Domain-agnostic. Principle-first.<br>
+                    Go get the offer.
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                primaryBorderColor: '#334155',
+                lineColor: '#64748b',
+                secondaryColor: '#0f172a',
+                tertiaryColor: '#334155',
+                fontFamily: 'Segoe UI, system-ui, sans-serif'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true
+            }
+        });
+    </script>
+</body>
+</html>

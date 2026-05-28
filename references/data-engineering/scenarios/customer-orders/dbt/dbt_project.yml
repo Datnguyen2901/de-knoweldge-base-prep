@@ -1,0 +1,22 @@
+name: orders_project
+version: "1.0"
+profile: orders_project
+
+model-paths: [models]
+test-paths: [tests]
+snapshot-paths: [snapshots]
+
+models:
+  orders_project:
+    staging:
+      +materialized: view
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold
+      dim_customers:
+        +materialized: table
+        +unique_key: customer_id
+      fact_orders:
+        +materialized: table
+        +partition_by: [order_date]
